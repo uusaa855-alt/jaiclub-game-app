@@ -1,0 +1,3442 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>JaiClub Crimson Gold — Color Trading App</title>
+  <style>
+    :root {
+      --bg-outer: #0f0206;
+      --bg-app: #19040b;
+      --bg-card: #280711;
+      --bg-card-2: #340a17;
+      --bg-input: #140208;
+      --gold: #f5c869;
+      --gold-hi: #ffe599;
+      --gold-lo: #b48224;
+      --crimson: #93152a;
+      --green: #16a34a;
+      --green-hi: #22c55e;
+      --red: #dc2626;
+      --red-hi: #ef4444;
+      --violet: #9333ea;
+      --text: #fff7ed;
+      --muted: #d8aba1;
+      --line: rgba(245, 200, 105, 0.24);
+      --line-strong: rgba(245, 200, 105, 0.58);
+      --r-lg: 16px;
+      --r-md: 12px;
+      --r-sm: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at top, #340714 0%, var(--bg-outer) 75%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      background: var(--bg-app);
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      padding-bottom: 84px;
+      position: relative;
+      box-shadow: 0 0 55px rgba(0, 0, 0, 0.88);
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(25, 4, 11, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .logo-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold-hi), var(--gold-lo));
+      color: #24050d;
+      font-weight: 900;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--gold-hi);
+      letter-spacing: 0.3px;
+    }
+
+    .brand-sub {
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .btn-pill {
+      background: rgba(245, 200, 105, 0.12);
+      border: 1px solid var(--line);
+      color: var(--gold-hi);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .btn-pill:active { transform: scale(0.97); }
+
+    /* Ticker */
+    .ticker-bar {
+      background: linear-gradient(90deg, #3d0a19, #22040c);
+      border-bottom: 1px solid var(--line);
+      padding: 6px 12px;
+      font-size: 11.5px;
+      color: var(--gold-hi);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    .ticker-track {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    /* Wallet Card */
+    .wallet-hero {
+      margin: 12px;
+      background: linear-gradient(145deg, #440c1e, #23060f);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r-lg);
+      padding: 15px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .bal-label {
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .bal-amount {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--gold-hi);
+      margin: 4px 0 10px;
+    }
+
+    .lock-banner {
+      background: rgba(220, 38, 38, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      border-radius: var(--r-sm);
+      padding: 8px 10px;
+      font-size: 11.5px;
+      color: #fecaca;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .lock-banner.unlocked {
+      background: rgba(22, 163, 74, 0.16);
+      border-color: rgba(34, 197, 94, 0.55);
+      color: #bbf7d0;
+    }
+
+    .hero-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-hi), var(--gold) 55%, var(--gold-lo));
+      color: #24050d;
+      font-weight: 900;
+      border: none;
+      border-radius: var(--r-sm);
+      padding: 10px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-crimson {
+      background: linear-gradient(135deg, #be123c, #881337);
+      color: #fff;
+      font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: var(--r-sm);
+      padding: 10px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Section Containers */
+    .sec-pad { padding: 0 12px; }
+
+    .card {
+      background: linear-gradient(180deg, var(--bg-card-2), var(--bg-card));
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+
+    .sec-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--gold-hi);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Game Lobby + Side Random Winner Feed */
+    .lobby-split {
+      display: grid;
+      grid-template-columns: 1.48fr 1fr;
+      gap: 9px;
+      margin-bottom: 12px;
+      align-items: stretch;
+    }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .game-tile {
+      background: linear-gradient(155deg, #3b0b1a, #21050e);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 10px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .game-tile.locked {
+      opacity: 0.82;
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .lock-chip {
+      display: inline-block;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(220, 38, 38, 0.25);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      margin-top: 5px;
+    }
+
+    .lock-chip.open {
+      background: rgba(22, 163, 74, 0.25);
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+
+    /* Side Downward Random Winner Strip */
+    .side-winner-panel {
+      background: linear-gradient(180deg, #390a18, #1c040b);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r-md);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      height: 248px;
+      overflow: hidden;
+    }
+
+    .side-winner-head {
+      font-size: 10.5px;
+      font-weight: 900;
+      color: var(--gold-hi);
+      padding-bottom: 5px;
+      margin-bottom: 5px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .side-scroll-viewport {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .side-scroll-track {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      animation: scrollDownFeed 14s linear infinite;
+    }
+
+    .side-scroll-track:hover {
+      animation-play-state: paused;
+    }
+
+    @keyframes scrollDownFeed {
+      0% { transform: translateY(-50%); }
+      100% { transform: translateY(0%); }
+    }
+
+    .win-pill-item {
+      background: rgba(20, 2, 8, 0.88);
+      border: 1px solid rgba(245, 200, 105, 0.22);
+      border-radius: 8px;
+      padding: 6px 7px;
+      font-size: 10.5px;
+      line-height: 1.3;
+    }
+
+    .win-user {
+      color: var(--muted);
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .win-amt {
+      color: #4ade80;
+      font-weight: 900;
+      font-size: 11.5px;
+      margin-top: 2px;
+    }
+
+    /* WinGo Arena */
+    .wingo-wrap {
+      position: relative;
+    }
+
+    .wingo-lock-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 2, 6, 0.89);
+      backdrop-filter: blur(5px);
+      border-radius: var(--r-md);
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px;
+      border: 1px solid rgba(239, 68, 68, 0.55);
+    }
+
+    .mode-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .mode-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 11.5px;
+      padding: 8px 4px;
+      border-radius: var(--r-sm);
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, var(--gold-hi), var(--gold-lo));
+      color: #24050d;
+      border-color: var(--gold-hi);
+    }
+
+    .period-box {
+      background: var(--bg-input);
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .timer-digits {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--gold-hi);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .color-btn-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .c-btn {
+      border: none;
+      border-radius: var(--r-sm);
+      padding: 10px 6px;
+      color: #fff;
+      font-weight: 900;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .c-green { background: linear-gradient(135deg, #22c55e, #15803d); }
+    .c-violet { background: linear-gradient(135deg, #a855f7, #6b21a8); }
+    .c-red { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+
+    .num-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .n-ball {
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      font-weight: 900;
+      font-size: 15px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .bs-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .bs-btn {
+      border: none;
+      border-radius: var(--r-sm);
+      padding: 9px;
+      font-weight: 900;
+      font-size: 13px;
+      cursor: pointer;
+      color: #1f040b;
+    }
+
+    .bs-big { background: linear-gradient(135deg, #fde047, #eab308); }
+    .bs-small { background: linear-gradient(135deg, #93c5fd, #3b82f6); color: #fff; }
+
+    /* History Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th {
+      text-align: left;
+      color: var(--muted);
+      font-size: 11px;
+      padding: 6px 4px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    td {
+      padding: 7px 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* Inputs & QR Box */
+    .inp {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      padding: 10px 11px;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+      margin-bottom: 8px;
+    }
+
+    .inp:focus { border-color: var(--gold); }
+
+    .qr-card {
+      background: #fff;
+      color: #111827;
+      border-radius: 12px;
+      padding: 12px;
+      border: 3px solid var(--gold);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin: 4px 0 10px;
+    }
+
+    .qr-card img, .qr-card canvas {
+      width: 176px;
+      height: 176px;
+      object-fit: contain;
+    }
+
+    /* Referral Box */
+    .ref-box {
+      background: var(--bg-input);
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      padding: 9px 10px;
+      font-size: 11.5px;
+      color: var(--gold-hi);
+      word-break: break-all;
+      margin: 6px 0 10px;
+    }
+
+    .ref-code-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-input);
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      padding: 8px 10px;
+      margin-top: 6px;
+      gap: 8px;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 440px;
+      background: rgba(20, 2, 8, 0.97);
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 7px 4px;
+      z-index: 35;
+    }
+
+    .bnav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .bnav-btn.active { color: var(--gold-hi); }
+
+    /* Modal */
+
+    .admin-section-box {
+      background: rgba(15, 2, 6, 0.75);
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .admin-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .qr-preview-mini {
+      width: 110px;
+      height: 110px;
+      object-fit: contain;
+      background: #fff;
+      border-radius: 8px;
+      padding: 4px;
+      border: 2px solid var(--gold);
+      display: block;
+      margin: 6px auto 8px;
+    }
+
+    .admin-req-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 11.5px;
+    }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-bg.show { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: linear-gradient(170deg, #380b18, #1c040b);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r-lg);
+      padding: 18px;
+    }
+
+    .chip-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .amt-chip {
+      background: var(--bg-input);
+      border: 1px solid var(--line);
+      color: var(--gold-hi);
+      font-weight: 800;
+      font-size: 12px;
+      padding: 7px 4px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      top: 58px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: linear-gradient(135deg, #420c1c, #1e040c);
+      border: 1px solid var(--gold);
+      color: #fff;
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 90;
+      opacity: 0;
+      transition: all 0.2s ease;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .bet-slip-bar {
+      background: rgba(20, 2, 8, 0.92);
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      font-size: 11.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .bet-badge {
+      background: rgba(245, 200, 105, 0.16);
+      border: 1px solid var(--gold);
+      color: var(--gold-hi);
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+
+    .win-banner-strip {
+      display: none;
+      background: linear-gradient(135deg, rgba(22, 163, 74, 0.28), rgba(20, 83, 45, 0.45));
+      border: 1px solid #4ade80;
+      border-radius: var(--r-sm);
+      padding: 9px 11px;
+      margin-bottom: 10px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      animation: pulseWin 1.2s ease-in-out 2;
+    }
+
+    .win-banner-strip.show {
+      display: flex;
+    }
+
+    @keyframes pulseWin {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.015); }
+    }
+
+    .win-popup-box {
+      background: radial-gradient(circle at top, #4b1024 0%, #1d040c 80%);
+      border: 2px solid var(--gold-hi);
+      box-shadow: 0 0 36px rgba(245, 200, 105, 0.35), 0 18px 40px rgba(0, 0, 0, 0.75);
+    }
+
+
+    .loss-banner-strip {
+      display: none;
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.30), rgba(127, 29, 29, 0.52));
+      border: 1px solid #f87171;
+      border-radius: var(--r-sm);
+      padding: 9px 11px;
+      margin-bottom: 10px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      animation: pulseLoss 1.1s ease-in-out 2;
+    }
+
+    .loss-banner-strip.show {
+      display: flex;
+    }
+
+    @keyframes pulseLoss {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.015); }
+    }
+
+    .loss-popup-box {
+      background: radial-gradient(circle at top, #4c0d19 0%, #190308 82%);
+      border: 2px solid #f87171;
+      box-shadow: 0 0 36px rgba(239, 68, 68, 0.38), 0 18px 40px rgba(0, 0, 0, 0.78);
+    }
+
+    .loss-amount-hero {
+      font-size: 32px;
+      font-weight: 900;
+      color: #f87171;
+      text-shadow: 0 0 20px rgba(248, 113, 113, 0.45);
+      margin: 4px 0;
+      letter-spacing: 0.4px;
+    }
+
+    .win-amount-hero {
+      font-size: 34px;
+      font-weight: 900;
+      color: #4ade80;
+      text-shadow: 0 0 22px rgba(74, 222, 128, 0.45);
+      margin: 4px 0;
+      letter-spacing: 0.4px;
+    }
+
+    .win-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 10px;
+      text-align: left;
+    }
+
+    .win-meta-cell {
+      background: rgba(15, 2, 6, 0.72);
+      border: 1px solid rgba(245, 200, 105, 0.25);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 11px;
+    }
+
+    .win-meta-lbl {
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .win-meta-val {
+      color: var(--gold-hi);
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+
+
+    .hmt-badge-pill {
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: #1f040b;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+
+    .hmt-reel-box {
+      background: radial-gradient(circle at top, #4a0d20, #160208);
+      border: 1.5px solid var(--line-strong);
+      border-radius: var(--r-md);
+      padding: 12px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .hmt-slots-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .hmt-slot-cell {
+      background: var(--bg-input);
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      padding: 12px 6px;
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--gold-hi);
+      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.7);
+    }
+
+    .hmt-mult-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .hmt-mult-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 6px 4px;
+      border-radius: var(--r-sm);
+      cursor: pointer;
+    }
+
+    .hmt-mult-btn.active {
+      background: linear-gradient(135deg, var(--gold-hi), var(--gold-lo));
+      color: #24050d;
+      border-color: var(--gold-hi);
+    }
+
+    .mini-game-card {
+      background: linear-gradient(180deg, #350a18, #1e040c);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r-md);
+      padding: 13px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .mini-game-card.active {
+      display: block;
+    }
+
+    .aviator-stage {
+      background: radial-gradient(circle at top right, rgba(245, 200, 105, 0.16), rgba(15, 2, 6, 0.95));
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      padding: 14px 12px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .aviator-mult {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--gold-hi);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .aviator-mult.crashed {
+      color: #f87171;
+    }
+
+    .mines-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin: 10px 0;
+    }
+
+    .mine-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg-input);
+      color: #fff;
+      font-weight: 900;
+      font-size: 15px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .mine-cell.safe {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      border-color: #4ade80;
+    }
+
+    .mine-cell.boom {
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      border-color: #f87171;
+    }
+
+    .dt-arena {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: center;
+      background: var(--bg-input);
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      padding: 12px 10px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .dt-card {
+      background: linear-gradient(160deg, #fff7ed, #fde68a);
+      color: #1f040b;
+      border-radius: 10px;
+      padding: 10px 6px;
+      font-weight: 900;
+      font-size: 20px;
+      margin-top: 6px;
+    }
+
+
+    .quick-bet-chips {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .mini-chip {
+      background: var(--bg-input);
+      border: 1px solid var(--line);
+      color: var(--gold-hi);
+      font-weight: 800;
+      font-size: 11px;
+      padding: 6px 4px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .mini-chip:active {
+      transform: scale(0.97);
+    }
+
+    .sound-toggle-chip {
+      background: rgba(245, 200, 105, 0.14);
+      border: 1px solid var(--line);
+      color: var(--gold-hi);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+
+    .wingo-bet-locked-note {
+      background: rgba(220, 38, 38, 0.22);
+      border: 1px solid #ef4444;
+      color: #fecaca;
+      border-radius: var(--r-sm);
+      padding: 7px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      display: none;
+      text-align: center;
+    }
+
+    .wingo-bet-locked-note.show {
+      display: block;
+    }
+
+    .timer-digits.danger-tick {
+      color: #f87171;
+      text-shadow: 0 0 12px rgba(248, 113, 113, 0.55);
+    }
+
+    .bet-controls-disabled {
+      opacity: 0.48;
+      pointer-events: none;
+    }
+
+
+    /* Auth Gate (Register with Password + Mandatory Mobile & Optional Email Login) */
+    .auth-gate-screen {
+      min-height: 100vh;
+      padding: 18px 14px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: radial-gradient(circle at top, #430a1b 0%, #150309 78%);
+    }
+
+    .auth-card {
+      background: linear-gradient(175deg, #370917, #1c040b);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r-lg);
+      padding: 18px 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+      background: var(--bg-input);
+      padding: 4px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--line);
+    }
+
+    .auth-tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-weight: 900;
+      font-size: 12.5px;
+      padding: 9px 6px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .auth-tab-btn.active {
+      background: linear-gradient(135deg, var(--gold-hi), var(--gold-lo));
+      color: #24050d;
+    }
+
+    .auth-label {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .auth-hint {
+      font-size: 11px;
+      color: #fde68a;
+      background: rgba(245, 200, 105, 0.1);
+      border: 1px solid rgba(245, 200, 105, 0.25);
+      border-radius: var(--r-sm);
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .auth-user-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(20, 2, 8, 0.75);
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      font-size: 11.5px;
+    }
+
+
+    /* Inline Registration & Login Card right in front of the Game Section */
+    .game-front-auth-card {
+      background: linear-gradient(170deg, #3c0a19, #1d040c);
+      border: 1.5px solid var(--line-strong);
+      border-radius: var(--r-lg);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+      background: var(--bg-input);
+      padding: 4px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--line);
+    }
+
+    .auth-tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-weight: 900;
+      font-size: 12px;
+      padding: 8px 6px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .auth-tab-btn.active {
+      background: linear-gradient(135deg, var(--gold-hi), var(--gold-lo));
+      color: #24050d;
+    }
+
+    .auth-label {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .auth-hint {
+      font-size: 11px;
+      color: #fde68a;
+      background: rgba(245, 200, 105, 0.1);
+      border: 1px solid rgba(245, 200, 105, 0.25);
+      border-radius: var(--r-sm);
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .auth-user-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(20, 2, 8, 0.75);
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      font-size: 11.5px;
+    }
+
+  </style>
+</head>
+<body>
+<div class="app-shell" id="mainAppContainer">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo-badge">JC</div>
+        <div>
+          <div class="brand-title">JAICLUB CRIMSON GOLD</div>
+          <div class="brand-sub" id="userIdLine">UID: 809412</div>
+        </div>
+      </div>
+      <button type="button" class="sound-toggle-chip" onclick="toggleGameSound()" id="soundToggleBtn">🔊 Sound ON</button>
+      <button type="button" class="btn-pill" onclick="toggleLang()" id="langBtn">हिंदी / EN</button>
+    </header>
+
+    <!-- TICKER -->
+    <div class="ticker-bar">
+      <span>📢</span>
+      <div class="ticker-track" id="tickerText"></div>
+    </div>
+
+    <!-- WALLET HERO -->
+    <section class="wallet-hero">
+      <div class="bal-label">
+        <span id="lblBalTitle">कुल वॉलेट बैलेंस (Sign-up बोनस ₹50)</span>
+        <span id="depStatBadge" style="color:var(--gold-hi); font-weight:800;">Deposited: ₹0</span>
+      </div>
+      <div class="bal-amount">₹ <span id="balDisplay">50.00</span></div>
+
+      <div class="lock-banner" id="lockBanner">
+        🔒 <strong>गेम लॉक है:</strong> केवल ₹50 वेलकम बैलेंस से गेम ओपन नहीं होगा। WinGo व सभी गेम्स अनलॉक करने के लिए कम से कम <strong>₹100 डिपॉजिट</strong> करें।
+      </div>
+
+      <div class="hero-actions">
+        <button type="button" class="btn-gold" onclick="switchTab('wallet')" id="btnTopDep">+ डिपॉजिट (Min ₹100)</button>
+        <button type="button" class="btn-crimson" onclick="switchTab('invite')" id="btnTopRef">🔗 रेफर कोड (₹20)</button>
+      </div>
+    </section>
+
+    <!-- TAB 1: HOME / GAMES + SIDE RANDOM WINNERS -->
+    <main class="sec-pad" id="view-home">
+      <!-- REGISTRATION & LOGIN RIGHT IN FRONT OF GAME SECTION (ENGLISH LABELS, EXACT 6-CHAR PASSWORD & CONFIRM PASSWORD RULE) -->
+      <div class="game-front-auth-card" id="gameFrontAuthCard">
+        <div class="sec-title" style="margin-bottom:8px;">
+          <span>🔐 Account Access (Register First • Login Next)</span>
+          <span style="font-size:10.5px; color:#86efac;" id="authStatusBadge">6-Char Pass Required</span>
+        </div>
+
+        <div id="authLoggedInBanner" style="display:none; margin-bottom:8px;">
+          <div class="auth-user-pill" style="margin-bottom:0;">
+            <div>
+              <div>📱 Mobile: <strong style="color:var(--gold-hi);" id="inlineLoggedMobile">-</strong></div>
+              <div style="margin-top:2px;">✉️ Email: <strong style="color:#86efac;" id="inlineLoggedEmail">Not Set</strong></div>
+            </div>
+            <button type="button" class="btn-crimson" style="padding:6px 10px; font-size:11px;" onclick="handleLogoutUser()">Logout</button>
+          </div>
+        </div>
+
+        <div id="authFormsContainer">
+          <div class="auth-tabs">
+            <button type="button" class="auth-tab-btn active" id="tabBtnRegister" onclick="switchAuthMode('register')">📝 Registration</button>
+            <button type="button" class="auth-tab-btn" id="tabBtnLogin" onclick="switchAuthMode('login')">🔑 Login</button>
+          </div>
+
+          <!-- REGISTER PANEL: FULL PASSWORD & CONFIRM PASSWORD MUST BE EXACTLY 6 CHARACTERS -->
+          <div id="authRegisterPanel">
+            <div class="auth-hint">
+              Complete <strong>Registration</strong> first before Login. <strong>Password</strong> and <strong>Confirm Password</strong> must both be <strong>6 characters</strong> (exact match), otherwise direct registration is blocked.
+            </div>
+
+            <label class="auth-label" for="regMobileInput">Mobile Number (Required)*</label>
+            <input type="tel" id="regMobileInput" class="inp" maxlength="15" placeholder="Enter 10-digit Mobile Number" />
+
+            <label class="auth-label" for="regEmailInput">Email ID (Optional)</label>
+            <input type="email" id="regEmailInput" class="inp" placeholder="Enter Email ID (Optional)" />
+
+            <label class="auth-label" for="regPasswordInput">Full Password (Exactly 6 Characters)*</label>
+            <input type="password" id="regPasswordInput" class="inp" maxlength="6" placeholder="Enter 6-character Password" />
+
+            <label class="auth-label" for="regConfirmPasswordInput">Confirm Password (Exactly 6 Characters)*</label>
+            <input type="password" id="regConfirmPasswordInput" class="inp" maxlength="6" placeholder="Re-enter 6-character Password" />
+
+            <button type="button" class="btn-gold" style="width:100%; margin-top:2px;" onclick="handleRegisterSubmit()">
+              ✅ Complete Registration (6-Char Pass)
+            </button>
+          </div>
+
+          <!-- LOGIN PANEL: MOBILE REQUIRED + EMAIL OPTIONAL + 6-CHAR PASSWORD -->
+          <div id="authLoginPanel" style="display:none;">
+            <div class="auth-hint">
+              <strong>Mobile Number</strong> and <strong>6-character Password</strong> are required to Login. <strong>Email ID</strong> is optional (if provided, must match registered email).
+            </div>
+
+            <label class="auth-label" for="loginMobileInput">Mobile Number (Required)*</label>
+            <input type="tel" id="loginMobileInput" class="inp" maxlength="15" placeholder="Enter Registered Mobile Number" />
+
+            <label class="auth-label" for="loginEmailInput">Email ID (Optional Login)</label>
+            <input type="email" id="loginEmailInput" class="inp" placeholder="Enter Email ID (Optional)" />
+
+            <label class="auth-label" for="loginPasswordInput">Password (6 Characters)*</label>
+            <input type="password" id="loginPasswordInput" class="inp" maxlength="6" placeholder="Enter 6-character Password" />
+
+            <button type="button" class="btn-gold" style="width:100%; margin-top:2px;" onclick="handleLoginSubmit()">
+              🚀 Login to Game
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-title">
+        <span>🎮 गेम्स लॉबी</span>
+        <span style="font-size:11px; color:var(--muted);" id="lobbyGateText">LOCKED</span>
+      </div>
+
+      <div class="lobby-split">
+        <div class="game-grid">
+          <div class="game-tile" id="tileWingo" onclick="openGameCheck('wingo')">
+            <div style="font-size:18px;">🎨</div>
+            <div style="font-weight:900; font-size:12.5px; color:var(--gold-hi); margin-top:3px;">WinGo Color</div>
+            <div style="font-size:10px; color:var(--muted);">30s • 1M • 3M • 5M</div>
+            <span class="lock-chip" id="chipWingo">🔒 Min ₹100</span>
+          </div>
+
+          <div class="game-tile" id="tileAviator" onclick="openGameCheck('aviator')">
+            <div style="font-size:18px;">✈️</div>
+            <div style="font-weight:900; font-size:12.5px; color:var(--gold-hi); margin-top:3px;">Gold Aviator</div>
+            <div style="font-size:10px; color:var(--muted);">Crash Multiplier</div>
+            <span class="lock-chip" id="chipAviator">🔒 Min ₹100</span>
+          </div>
+
+          <div class="game-tile" id="tileMines" onclick="openGameCheck('mines')">
+            <div style="font-size:18px;">💎</div>
+            <div style="font-weight:900; font-size:12.5px; color:var(--gold-hi); margin-top:3px;">Royal Mines</div>
+            <div style="font-size:10px; color:var(--muted);">5x5 Gem Hunt</div>
+            <span class="lock-chip" id="chipMines">🔒 Min ₹100</span>
+          </div>
+
+          <div class="game-tile" id="tileDragon" onclick="openGameCheck('dragon')">
+            <div style="font-size:18px;">🐉</div>
+            <div style="font-weight:900; font-size:12.5px; color:var(--gold-hi); margin-top:3px;">Dragon Tiger</div>
+            <div style="font-size:10px; color:var(--muted);">Live Card Duel</div>
+            <span class="lock-chip" id="chipDragon">🔒 Min ₹100</span>
+          </div>
+
+          <div class="game-tile" id="tileHmt" onclick="openGameCheck('hmt')" style="grid-column: span 2; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <div>
+              <div style="font-weight:900; font-size:13px; color:var(--gold-hi);">⚡ HMT Mega Spin</div>
+              <div style="font-size:10.5px; color:var(--muted);">High Multiplier Triple Reel (Up to 10x)</div>
+            </div>
+            <span class="lock-chip" id="chipHmt" style="margin-top:0;">🔒 Min ₹100</span>
+          </div>
+        </div>
+
+        <!-- SIDE DOWNWARD RANDOM WINNERS FEED -->
+        <aside class="side-winner-panel" aria-label="Random Live Winners">
+          <div class="side-winner-head">
+            <span>🏆 LIVE WINS</span>
+            <span style="color:#4ade80;">↓</span>
+          </div>
+          <div class="side-scroll-viewport">
+            <div class="side-scroll-track" id="sideWinnerTrack"></div>
+          </div>
+        </aside>
+      </div>
+
+
+      <!-- GOLD AVIATOR LIVE GAME -->
+      <div class="mini-game-card" id="panel-aviator">
+        <div class="sec-title">
+          <span>✈️ Gold Aviator (Live Crash)</span>
+          <span style="font-size:11px; color:#86efac;">● LIVE</span>
+        </div>
+        <div class="aviator-stage">
+          <div style="font-size:11px; color:var(--muted);" id="aviatorStatusText">राउंड शुरू होने के लिए बेट लगाएं या Start करें</div>
+          <div class="aviator-mult" id="aviatorMultDisplay">1.00x</div>
+        </div>
+                <div class="quick-bet-chips">
+          <button type="button" class="mini-chip" onclick="document.getElementById('aviatorBetInput').value=10">₹10</button>
+          <button type="button" class="mini-chip" onclick="document.getElementById('aviatorBetInput').value=50">₹50</button>
+          <button type="button" class="mini-chip" onclick="document.getElementById('aviatorBetInput').value=100">₹100</button>
+          <button type="button" class="mini-chip" onclick="document.getElementById('aviatorBetInput').value=500">₹500</button>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr auto auto; gap:7px; margin-bottom:8px;">
+          <input type="number" id="aviatorBetInput" class="inp" style="margin-bottom:0;" value="20" min="10" placeholder="बेट ₹" />
+          <button type="button" class="btn-gold" id="aviatorStartBtn" onclick="startAviatorRound()">उड़ान शुरू</button>
+          <button type="button" class="btn-crimson" id="aviatorCashoutBtn" onclick="cashoutAviator()" disabled>Cash Out</button>
+        </div>
+      </div>
+
+      <!-- ROYAL MINES LIVE GAME -->
+      <div class="mini-game-card" id="panel-mines">
+        <div class="sec-title">
+          <span>💎 Royal Mines (5x5 Gem Hunt)</span>
+          <span style="font-size:11px; color:#86efac;" id="minesMultBadge">1.00x</span>
+        </div>
+                <div class="quick-bet-chips">
+          <button type="button" class="mini-chip" onclick="document.getElementById('minesBetInput').value=10">₹10</button>
+          <button type="button" class="mini-chip" onclick="document.getElementById('minesBetInput').value=50">₹50</button>
+          <button type="button" class="mini-chip" onclick="document.getElementById('minesBetInput').value=100">₹100</button>
+          <button type="button" class="mini-chip" onclick="document.getElementById('minesBetInput').value=500">₹500</button>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr auto auto; gap:7px; margin-bottom:6px;">
+          <input type="number" id="minesBetInput" class="inp" style="margin-bottom:0;" value="20" min="10" placeholder="बेट ₹" />
+          <button type="button" class="btn-gold" onclick="startMinesGame()">नया राउंड</button>
+          <button type="button" class="btn-crimson" id="minesCashoutBtn" onclick="cashoutMinesGame()" disabled>Collect</button>
+        </div>
+        <div style="font-size:11px; color:var(--muted); margin-bottom:4px;" id="minesStatusText">Safe gems खोजें, Bomb से बचें!</div>
+        <div class="mines-grid" id="minesBoard"></div>
+      </div>
+
+      <!-- DRAGON TIGER LIVE GAME -->
+      <div class="mini-game-card" id="panel-dragon">
+        <div class="sec-title">
+          <span>🐉 Dragon Tiger (Live Card Duel)</span>
+          <span style="font-size:11px; color:#86efac;">● LIVE</span>
+        </div>
+        <div class="dt-arena">
+          <div>
+            <div style="font-size:12px; font-weight:900; color:var(--gold-hi);">🐉 DRAGON</div>
+            <div class="dt-card" id="dtDragonCard">🂠</div>
+          </div>
+          <div style="font-size:12px; font-weight:900; color:var(--muted);">VS</div>
+          <div>
+            <div style="font-size:12px; font-weight:900; color:#f87171;">🐅 TIGER</div>
+            <div class="dt-card" id="dtTigerCard">🂠</div>
+          </div>
+        </div>
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+          <span style="font-size:11.5px; color:var(--muted);">बेट राशि:</span>
+          <input type="number" id="dtBetInput" class="inp" style="margin-bottom:0; width:110px; padding:7px 9px;" value="20" min="10" />
+        </div>
+        <div class="quick-bet-chips">
+          <button type="button" class="mini-chip" onclick="document.getElementById('dtBetInput').value=10">₹10</button>
+          <button type="button" class="mini-chip" onclick="document.getElementById('dtBetInput').value=20">₹20</button>
+          <button type="button" class="mini-chip" onclick="document.getElementById('dtBetInput').value=100">₹100</button>
+          <button type="button" class="mini-chip" onclick="document.getElementById('dtBetInput').value=500">₹500</button>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:7px;">
+          <button type="button" class="btn-gold" onclick="playDragonTiger('Dragon')">Dragon (2x)</button>
+          <button type="button" class="btn-pill" style="padding:10px 6px;" onclick="playDragonTiger('Tie')">Tie (8x)</button>
+          <button type="button" class="btn-crimson" onclick="playDragonTiger('Tiger')">Tiger (2x)</button>
+        </div>
+      </div>
+
+      <!-- HMT MEGA SPIN LIVE GAME -->
+      <div class="mini-game-card" id="panel-hmt">
+        <div class="sec-title">
+          <span>⚡ HMT Mega Spin (High Multiplier)</span>
+          <span class="hmt-badge-pill" id="hmtBoostBadge">2x BOOST</span>
+        </div>
+
+        <div class="hmt-reel-box">
+          <div style="font-size:11px; color:var(--muted);" id="hmtStatusText">Multiplier પસંદ કરો અને Spin દબાવો!</div>
+          <div class="hmt-slots-row">
+            <div class="hmt-slot-cell" id="hmtSlot1">👑</div>
+            <div class="hmt-slot-cell" id="hmtSlot2">💎</div>
+            <div class="hmt-slot-cell" id="hmtSlot3">🔥</div>
+          </div>
+        </div>
+
+        <div class="hmt-mult-bar">
+          <button type="button" class="hmt-mult-btn active" id="hmt-m-2" onclick="setHmtMultiplier(2)">2x</button>
+          <button type="button" class="hmt-mult-btn" id="hmt-m-3" onclick="setHmtMultiplier(3)">3x</button>
+          <button type="button" class="hmt-mult-btn" id="hmt-m-5" onclick="setHmtMultiplier(5)">5x</button>
+          <button type="button" class="hmt-mult-btn" id="hmt-m-10" onclick="setHmtMultiplier(10)">10x</button>
+        </div>
+
+        <div class="quick-bet-chips">
+          <button type="button" class="mini-chip" onclick="document.getElementById('hmtBetInput').value=10">₹10</button>
+          <button type="button" class="mini-chip" onclick="document.getElementById('hmtBetInput').value=50">₹50</button>
+          <button type="button" class="mini-chip" onclick="document.getElementById('hmtBetInput').value=100">₹100</button>
+          <button type="button" class="mini-chip" onclick="document.getElementById('hmtBetInput').value=500">₹500</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr auto; gap:8px;">
+          <input type="number" id="hmtBetInput" class="inp" style="margin-bottom:0;" value="20" min="10" placeholder="બેટ ₹" />
+          <button type="button" class="btn-gold" id="hmtSpinBtn" onclick="spinHmtGame()">⚡ HMT SPIN</button>
+        </div>
+      </div>
+
+            <!-- WINGO ARENA (LOCKED UNTIL >= ₹100 DEPOSIT) -->
+      <div class="card wingo-wrap" id="wingoArenaCard">
+        <div class="wingo-lock-overlay" id="wingoOverlay">
+          <div style="font-size:30px; margin-bottom:6px;">🔐</div>
+          <div style="font-size:15px; font-weight:900; color:var(--gold-hi); margin-bottom:6px;">
+            WinGo गेम अभी लॉक है!
+          </div>
+          <div style="font-size:12px; color:#fecaca; margin-bottom:12px; line-height:1.45;">
+            आपके वॉलेट में सिर्फ साइन-अप बोनस <strong>₹50</strong> है।<br/>
+            कोई भी गेम खेलने के लिए कम से कम <strong>₹100 डिपॉजिट</strong> करना अनिवार्य है।
+          </div>
+          <button type="button" class="btn-gold" onclick="switchTab('wallet')">अभी ₹100 डिपॉजिट करें</button>
+        </div>
+
+        <div class="sec-title">
+          <span>🎯 WinGo कलर ट्रेडिंग</span>
+          <span style="font-size:11px; color:#86efac;">● LIVE</span>
+        </div>
+
+        
+        <div class="win-banner-strip" id="wingoLiveWinStrip">
+          <div>
+            <div style="font-size:11px; color:#bbf7d0; font-weight:800;">🎉 LATEST WINNING</div>
+            <div id="wingoLiveWinText" style="font-size:12.5px; font-weight:900; color:#fff;">+₹0.00</div>
+          </div>
+          <button type="button" class="btn-pill" onclick="reopenLastWinPopup()">देखें</button>
+        </div>
+
+        <div class="loss-banner-strip" id="wingoLiveLossStrip">
+          <div>
+            <div style="font-size:11px; color:#fecaca; font-weight:800;">❌ LATEST LOSS</div>
+            <div id="wingoLiveLossText" style="font-size:12.5px; font-weight:900; color:#fff;">-₹0.00</div>
+          </div>
+          <button type="button" class="btn-pill" onclick="reopenLastLossPopup()">देखें</button>
+        </div>
+
+        <div class="bet-slip-bar" id="wingoActiveBetBar">
+          <span style="color:var(--muted);">Active Round Bets: <strong id="activeBetCount" style="color:var(--gold-hi);">0</strong></span>
+          <span class="bet-badge" id="activeBetSum">₹0.00</span>
+        </div>
+
+        <div class="mode-row">
+          <button type="button" class="mode-btn active" id="m-30" onclick="setWingoMode(30)">WinGo 30s</button>
+          <button type="button" class="mode-btn" id="m-60" onclick="setWingoMode(60)">WinGo 1Min</button>
+          <button type="button" class="mode-btn" id="m-180" onclick="setWingoMode(180)">WinGo 3Min</button>
+          <button type="button" class="mode-btn" id="m-300" onclick="setWingoMode(300)">WinGo 5Min</button>
+        </div>
+
+        <div class="period-box">
+          <div>
+            <div style="font-size:10.5px; color:var(--muted);">Period Number</div>
+            <div style="font-size:14px; font-weight:900;" id="wingoPeriod">202612050101</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:10.5px; color:var(--muted);">Time Remaining</div>
+            <div class="timer-digits" id="wingoTimer">00:30</div>
+          </div>
+        </div>
+
+
+        <div class="wingo-bet-locked-note" id="wingo5SecLockNotice">
+          ⏳ अंतिम 5 सेकंड बाकी हैं — अब इस राउंड में बेट नहीं लगा सकते!
+        </div>
+
+        <div id="wingoBetControlsWrap">
+        <div class="color-btn-row">
+          <button type="button" class="c-btn c-green" onclick="openBetModal('Color: Green', 'Green')">Green (2x)</button>
+          <button type="button" class="c-btn c-violet" onclick="openBetModal('Color: Violet', 'Violet')">Violet (4.5x)</button>
+          <button type="button" class="c-btn c-red" onclick="openBetModal('Color: Red', 'Red')">Red (2x)</button>
+        </div>
+
+        <div class="num-grid" id="wingoNumGrid"></div>
+
+        <div class="bs-row">
+          <button type="button" class="bs-btn bs-big" onclick="openBetModal('Size: Big (5-9)', 'Big')">Big (2x)</button>
+          <button type="button" class="bs-btn bs-small" onclick="openBetModal('Size: Small (0-4)', 'Small')">Small (2x)</button>
+        </div>
+        </div>
+
+        <div class="sec-title" style="margin-top:8px;">
+          <span>📜 हाल के परिणाम (Game History)</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Period</th>
+              <th>Number</th>
+              <th>Size</th>
+              <th>Color</th>
+            </tr>
+          </thead>
+          <tbody id="wingoHistBody"></tbody>
+        </table>
+      </div>
+    </main>
+
+    <!-- TAB 2: WALLET -->
+    <section class="sec-pad" id="view-wallet" style="display:none;">
+      <div class="card">
+        <div class="sec-title">
+          <span>💳 डिपॉजिट (न्यूनतम ₹100 अनिवार्य)</span>
+        </div>
+
+        <div class="qr-card">
+          <canvas id="gameQrCanvas" width="176" height="176" style="display:none;"></canvas>
+          <img id="gameQrImg" alt="Payment QR Code" />
+          <div style="font-size:12px; font-weight:800; color:#111827;" id="gameUpiText">UPI: jaiclub.gold@okaxis</div>
+          <button type="button" class="btn-pill" id="btnCopyUpi" style="background:#111827; color:#ffe294;" onclick="copyUpiId()">📋 UPI कॉपी करें</button>
+        </div>
+
+        <label style="font-size:11.5px; color:var(--muted); display:block; margin-bottom:4px;">डिपॉजिट राशि (कम से कम ₹100)</label>
+        <input type="number" id="depAmtInput" class="inp" min="100" value="100" placeholder="न्यूनतम ₹100 दर्ज करें" />
+
+        <div class="chip-row">
+          <button type="button" class="amt-chip" onclick="setDepAmt(100)">₹100</button>
+          <button type="button" class="amt-chip" onclick="setDepAmt(300)">₹300</button>
+          <button type="button" class="amt-chip" onclick="setDepAmt(500)">₹500</button>
+          <button type="button" class="amt-chip" onclick="setDepAmt(1000)">₹1000</button>
+        </div>
+
+        <label style="font-size:11.5px; color:var(--muted); display:block; margin-bottom:4px;">12-अंकों का UTR / Ref नंबर</label>
+        <input type="text" id="depUtrInput" class="inp" maxlength="16" placeholder="उदाहरण: 634918274510" />
+
+        <button type="button" class="btn-gold" style="width:100%;" onclick="submitDepositReq()">डिपॉजिट रिक्वेस्ट सबमिट करें (Min ₹100)</button>
+      </div>
+
+      <div class="card">
+        <div class="sec-title"><span>🏦 विड्रॉल रिक्वेस्ट (Min ₹200)</span></div>
+        <input type="number" id="wdAmtInput" class="inp" placeholder="राशि दर्ज करें (Min ₹200)" />
+        <input type="text" id="wdDestInput" class="inp" placeholder="आपकी UPI ID / बैंक खाता" />
+        <button type="button" class="btn-crimson" style="width:100%;" onclick="submitWithdrawReq()">विड्रॉल रिक्वेस्ट भेजें</button>
+      </div>
+
+      <div class="card">
+        <div class="sec-title"><span>🧾 ट्रांज़ैक्शन व रिक्वेस्ट स्टेटस</span></div>
+        <table>
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="walletReqHistBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: WORKING REFERRAL CODE & LINK -->
+    <section class="sec-pad" id="view-invite" style="display:none;">
+      <div class="card">
+        <div class="sec-title">
+          <span>🎁 रेफरल कोड व लिंक (₹20 बोनस)</span>
+          <span style="font-size:11px; color:#86efac;">WORKING</span>
+        </div>
+
+        <div style="font-size:12px; color:var(--muted); line-height:1.45;">
+          अपना रेफरल कोड या लिंक कॉपी करके शेयर करें। कोई भी आपके कोड या लिंक से जॉइन करेगा तो रेफरल जुड़ जाएगा।
+        </div>
+
+        <div class="ref-code-row">
+          <div>
+            <div style="font-size:10.5px; color:var(--muted);">Referral Code</div>
+            <div style="font-size:15px; font-weight:900; color:var(--gold-hi); letter-spacing:0.6px;" id="myRefCodeText">442356308670</div>
+          </div>
+          <button type="button" class="btn-pill" id="btnCopyCode" onclick="copyReferralCode()">📋 कोड कॉपी</button>
+        </div>
+
+        <div style="font-size:11px; color:var(--muted); margin-top:8px;">Shareable Referral Link:</div>
+        <div class="ref-box" id="refLinkBox"></div>
+
+        <div class="hero-actions" style="margin-bottom:10px;">
+          <button type="button" class="btn-gold" id="btnCopyLink" onclick="copyReferralLink()">📋 लिंक कॉपी करें</button>
+          <button type="button" class="btn-crimson" onclick="shareReferralLink()">📤 WhatsApp / Share</button>
+        </div>
+
+        <label style="font-size:11.5px; color:var(--muted); display:block; margin-bottom:4px;">किसी दोस्त का रेफरल कोड अप्लाई करें</label>
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <input type="text" id="applyRefCodeInput" class="inp" style="margin-bottom:0;" placeholder="Referral Code दर्ज करें" />
+          <button type="button" class="btn-gold" style="white-space:nowrap;" onclick="applyFriendReferralCode()">अप्लाई</button>
+        </div>
+
+        <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--line); display:flex; justify-content:space-between; font-size:12px;">
+          <span>कुल सफल रेफरल: <strong id="refCountDisplay" style="color:var(--gold-hi);">0</strong></span>
+          <span>कुल रेफरल कमाई: <strong id="refEarnDisplay" style="color:#86efac;">₹0.00</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ACCOUNT / LEDGER -->
+    <section class="sec-pad" id="view-account" style="display:none;">
+      <div class="card">
+        <div class="sec-title"><span>👤 अकाउंट सारांश</span></div>
+        <div class="auth-user-pill" id="accountSessionPill">
+          <div>
+            <div>📱 Mobile: <strong style="color:var(--gold-hi);" id="accMobileVal">-</strong></div>
+            <div style="margin-top:2px;">✉️ Email: <strong style="color:#86efac;" id="accEmailVal">Not Added</strong></div>
+          </div>
+          <button type="button" class="btn-crimson" style="padding:6px 10px; font-size:11px;" onclick="handleLogoutUser()">Logout</button>
+        </div>
+        <div style="font-size:12.5px; line-height:1.8; color:var(--muted);">
+          <div>• यूज़र UID: <strong style="color:var(--gold-hi);" id="accUidVal">809412</strong></div>
+          <div>• नया अकाउंट वेलकम बैलेंस: <strong style="color:var(--gold-hi);">₹50.00</strong></div>
+          <div>• गेम अनलॉक शर्त: <strong style="color:#86efac;">न्यूनतम ₹100 डिपॉजिट</strong></div>
+          <div>• रेफरल बोनस: <strong style="color:var(--gold-hi);">₹20.00 प्रति रेफर</strong></div>
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-top:4px;">
+            <span>• रेफरल कोड: <strong style="color:var(--gold-hi);" id="accRefCodeVal">442356308670</strong></span>
+            <button type="button" class="btn-pill" onclick="copyReferralCode()">📋 कॉपी</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-title"><span>📒 वॉलेट पासबुक (Ledger)</span></div>
+        <table>
+          <thead>
+            <tr>
+              <th>विवरण</th>
+              <th>राशि</th>
+              <th>स्थिति</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav">
+      <button type="button" class="bnav-btn active" id="nav-home" onclick="switchTab('home')">
+        <span>🎮</span><span>गेम्स</span>
+      </button>
+      <button type="button" class="bnav-btn" id="nav-wallet" onclick="switchTab('wallet')">
+        <span>💳</span><span>डिपॉजिट</span>
+      </button>
+      <button type="button" class="bnav-btn" id="nav-invite" onclick="switchTab('invite')">
+        <span>🔗</span><span>रेफर कोड</span>
+      </button>
+      <button type="button" class="bnav-btn" id="nav-account" onclick="switchTab('account')">
+        <span>👤</span><span>खाता</span>
+      </button>
+    </nav>
+  </div>
+
+
+  
+  <!-- LOSS RESULT SCREEN / MODAL -->
+  <div class="modal-bg" id="lossResultModal">
+    <div class="modal-card loss-popup-box" style="text-align:center;">
+      <div style="font-size:42px; line-height:1.05; margin-bottom:4px;">❌📉</div>
+      <div style="font-size:11px; font-weight:900; color:#fca5a5; letter-spacing:1px; text-transform:uppercase;">
+        ROUND LOSS RESULT
+      </div>
+      <div id="lossModalTitle" style="font-size:16px; font-weight:900; color:#fff; margin-top:2px;">
+        इस राउंड में आपकी बेट लॉस हुई है
+      </div>
+
+      <div style="background: rgba(15, 2, 6, 0.88); border: 1px solid rgba(248, 113, 113, 0.45); border-radius: var(--r-md); padding: 14px 10px; margin: 12px 0;">
+        <div style="font-size:11.5px; color:var(--muted);">लॉस राशि</div>
+        <div id="lossModalAmount" class="loss-amount-hero">-₹0.00</div>
+        <div id="lossModalDetail" style="font-size:11.5px; color:#fecaca; font-weight:700;">
+          Period # • Result
+        </div>
+
+        <div class="win-meta-grid">
+          <div class="win-meta-cell">
+            <div class="win-meta-lbl">Your Bet Pick</div>
+            <div class="win-meta-val" id="lossMetaPick">-</div>
+          </div>
+          <div class="win-meta-cell">
+            <div class="win-meta-lbl">Remaining Wallet</div>
+            <div class="win-meta-val" id="lossMetaBal">₹0.00</div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-crimson" style="width:100%;" onclick="closeLossModal()">ठीक है, अगला राउंड देखें</button>
+    </div>
+  </div>
+
+  <!-- WIN CELEBRATION SCREEN / MODAL -->
+  <div class="modal-bg" id="winCelebrationModal">
+    <div class="modal-card win-popup-box" style="text-align:center;">
+      <div style="font-size:44px; line-height:1.05; margin-bottom:4px;">🏆🎉</div>
+      <div style="font-size:11px; font-weight:900; color:var(--gold); letter-spacing:1px; text-transform:uppercase;">
+        COLOR TRADING WINNING
+      </div>
+      <div id="winModalTitle" style="font-size:16px; font-weight:900; color:#fff; margin-top:2px;">
+        बधाई हो! आपकी विनिंग हुई है
+      </div>
+
+      <div style="background: rgba(15, 2, 6, 0.85); border: 1px solid var(--line-strong); border-radius: var(--r-md); padding: 14px 10px; margin: 12px 0;">
+        <div style="font-size:11.5px; color:var(--muted);">कुल विनिंग राशि</div>
+        <div id="winModalAmount" class="win-amount-hero">+₹0.00</div>
+        <div id="winModalDetail" style="font-size:11.5px; color:#bbf7d0; font-weight:700;">
+          Period # • Result
+        </div>
+
+        <div class="win-meta-grid">
+          <div class="win-meta-cell">
+            <div class="win-meta-lbl">Winning Pick</div>
+            <div class="win-meta-val" id="winMetaPick">-</div>
+          </div>
+          <div class="win-meta-cell">
+            <div class="win-meta-lbl">Updated Wallet</div>
+            <div class="win-meta-val" id="winMetaBal">₹0.00</div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-gold" style="width:100%;" onclick="closeWinModal()">शानदार! आगे खेलें</button>
+    </div>
+  </div>
+
+  <!-- BET MODAL -->
+  <div class="modal-bg" id="betModal">
+    <div class="modal-card">
+      <div class="sec-title">
+        <span id="betTargetTitle">WinGo Bet</span>
+        <button type="button" class="btn-pill" onclick="closeBetModal()">✕</button>
+      </div>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">
+        उपलब्ध बैलेंस: ₹<strong id="modalAvailBal">0.00</strong>
+      </div>
+      <input type="number" id="betAmtInput" class="inp" value="10" min="10" placeholder="बेट राशि (Min ₹10)" />
+      <div class="chip-row">
+        <button type="button" class="amt-chip" onclick="document.getElementById('betAmtInput').value=10">₹10</button>
+        <button type="button" class="amt-chip" onclick="document.getElementById('betAmtInput').value=50">₹50</button>
+        <button type="button" class="amt-chip" onclick="document.getElementById('betAmtInput').value=100">₹100</button>
+        <button type="button" class="amt-chip" onclick="document.getElementById('betAmtInput').value=500">₹500</button>
+      </div>
+      <button type="button" class="btn-gold" style="width:100%;" onclick="confirmPlaceBet()">बेट कन्फर्म करें</button>
+    </div>
+  </div>
+<div class="toast" id="appToast"></div>
+
+  <script>
+    const STATE_KEY = 'JAICLUB_GOLD_STATE_V1';
+    const SIGNUP_BONUS = 50.0;        // Strictly ₹50 signup wallet balance
+    const MIN_DEPOSIT_UNLOCK = 100.0;   // Strictly ₹100 minimum deposit to unlock games
+    const INVITE_BONUS = 20.0;        // Strictly ₹20 referral bonus
+
+    const DEFAULT_STATE = {
+      lang: 'hi',
+      balance: SIGNUP_BONUS,
+      totalDeposited: 0.0,
+      inviteCount: 0,
+      inviteBonusTotal: 0.0,
+      uid: '809412',
+      referralCode: '442356308670',
+      referredBy: '',
+      upiId: 'jaiclub.gold@okaxis',
+      customQrDataUrl: '',
+      ticker: 'जय क्लब क्रिमसन गोल्ड में स्वागत है! साइन-अप बोनस ₹50 | गेम्स अनलॉक करने के लिए न्यूनतम ₹100 डिपॉजिट करें!',
+      wingo: {
+        interval: 30,
+        periodCounter: 202612050101,
+        overrideNumber: null,
+        history: {
+          30: [
+            { period: '202612050098', num: 7, color: 'Green', bs: 'Big' },
+            { period: '202612050099', num: 2, color: 'Red', bs: 'Small' },
+            { period: '202612050100', num: 5, color: 'Violet/Green', bs: 'Big' }
+          ],
+          60: [{ period: '202612050042', num: 9, color: 'Green', bs: 'Big' }],
+          180: [{ period: '202612050016', num: 6, color: 'Red', bs: 'Big' }],
+          300: [{ period: '202612050009', num: 1, color: 'Green', bs: 'Small' }]
+        }
+      },
+      ledger: [
+        { label: 'New Account Welcome Balance', amount: 50.0, type: 'credit', status: 'Credited' }
+      ],
+      walletRequests: []
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STATE_KEY);
+        if (!raw) {
+          localStorage.setItem(STATE_KEY, JSON.stringify(DEFAULT_STATE));
+          return structuredClone(DEFAULT_STATE);
+        }
+        const p = JSON.parse(raw);
+        const approvedDepSum = (p.walletRequests || [])
+          .filter(r => r.type === 'Deposit' && r.status === 'Approved')
+          .reduce((acc, r) => acc + Number(r.amount || 0), 0);
+
+        const totalDep = Math.max(Number(p.totalDeposited || 0), approvedDepSum);
+
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...p,
+          uid: String(p.uid || '809412').trim() || '809412',
+          referralCode: p.referralCode || '442356308670',
+          totalDeposited: totalDep,
+          wingo: {
+            ...structuredClone(DEFAULT_STATE.wingo),
+            ...(p.wingo || {}),
+            history: {
+              ...structuredClone(DEFAULT_STATE.wingo.history),
+              ...((p.wingo && p.wingo.history) || {})
+            }
+          }
+        };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    let state = loadState();
+    let activeBets = [];
+    let pendingBetSelection = null;
+
+    function saveState() {
+      state.inviteBonusTotal = Number((state.inviteCount * INVITE_BONUS).toFixed(2));
+      try {
+        localStorage.setItem(STATE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    const AUTH_KEY = 'JAICLUB_GOLD_AUTH_V1';
+
+    function loadAuthState() {
+      try {
+        const raw = localStorage.getItem(AUTH_KEY);
+        if (!raw) return { registeredUser: null, loggedIn: false, activeEmail: '' };
+        const p = JSON.parse(raw);
+        return {
+          registeredUser: p.registeredUser || null,
+          loggedIn: Boolean(p.loggedIn),
+          activeEmail: p.activeEmail || ''
+        };
+      } catch (e) {
+        return { registeredUser: null, loggedIn: false, activeEmail: '' };
+      }
+    }
+
+    let authState = loadAuthState();
+
+    function saveAuthState() {
+      try {
+        localStorage.setItem(AUTH_KEY, JSON.stringify(authState));
+      } catch (e) {}
+    }
+
+    function normalizeMobile(m) {
+      return String(m || '').replace(/\D/g, '').trim();
+    }
+
+    function switchAuthMode(mode) {
+      const isReg = mode === 'register';
+      const rBtn = document.getElementById('tabBtnRegister');
+      const lBtn = document.getElementById('tabBtnLogin');
+      const rPanel = document.getElementById('authRegisterPanel');
+      const lPanel = document.getElementById('authLoginPanel');
+      if (rBtn) rBtn.classList.toggle('active', isReg);
+      if (lBtn) lBtn.classList.toggle('active', !isReg);
+      if (rPanel) rPanel.style.display = isReg ? 'block' : 'none';
+      if (lPanel) lPanel.style.display = !isReg ? 'block' : 'none';
+    }
+
+    function handleRegisterSubmit() {
+      const mob = normalizeMobile(document.getElementById('regMobileInput')?.value || '');
+      const email = String(document.getElementById('regEmailInput')?.value || '').trim().toLowerCase();
+      const pass = String(document.getElementById('regPasswordInput')?.value || '');
+      const confirmPass = String(document.getElementById('regConfirmPasswordInput')?.value || '');
+
+      if (mob.length < 10) {
+        showToast('Please enter a valid 10-digit Mobile Number');
+        return;
+      }
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showToast('Please enter a valid Email ID or leave it optional');
+        return;
+      }
+      if (pass.length !== 6) {
+        showToast('Password must be exactly 6 characters');
+        return;
+      }
+      if (confirmPass.length !== 6) {
+        showToast('Confirm Password must be 6 characters to register');
+        return;
+      }
+      if (pass !== confirmPass) {
+        showToast('Password and Confirm Password must match (6 characters)');
+        return;
+      }
+
+      authState.registeredUser = {
+        mobile: mob,
+        email: email,
+        password: pass
+      };
+      authState.loggedIn = false;
+      authState.activeEmail = email;
+      saveAuthState();
+
+      const lm = document.getElementById('loginMobileInput');
+      const le = document.getElementById('loginEmailInput');
+      const lp = document.getElementById('loginPasswordInput');
+      if (lm) lm.value = mob;
+      if (le && email) le.value = email;
+      if (lp) lp.value = '';
+
+      switchAuthMode('login');
+      syncAuthGateVisibility();
+      showToast('Registration complete! Now Login with Mobile & 6-char Password');
+    }
+
+    function handleLoginSubmit() {
+      if (!authState.registeredUser) {
+        switchAuthMode('register');
+        showToast('Complete Registration with 6-character Password first');
+        return;
+      }
+
+      const mob = normalizeMobile(document.getElementById('loginMobileInput')?.value || '');
+      const email = String(document.getElementById('loginEmailInput')?.value || '').trim().toLowerCase();
+      const pass = String(document.getElementById('loginPasswordInput')?.value || '');
+
+      if (mob.length < 10) {
+        showToast('Mobile Number is required to Login');
+        return;
+      }
+      if (mob !== authState.registeredUser.mobile) {
+        showToast('Mobile Number does not match registered number');
+        return;
+      }
+      if (email) {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          showToast('Please enter a valid Email format');
+          return;
+        }
+        if (authState.registeredUser.email && email !== authState.registeredUser.email) {
+          showToast('Email does not match registered Email');
+          return;
+        }
+      }
+      if (pass.length !== 6 || pass !== authState.registeredUser.password) {
+        showToast('Invalid Password! Enter your exact 6-character Password');
+        return;
+      }
+
+      if (email && !authState.registeredUser.email) {
+        authState.registeredUser.email = email;
+      }
+      authState.activeEmail = email || authState.registeredUser.email || '';
+      authState.loggedIn = true;
+      saveAuthState();
+      syncAuthGateVisibility();
+      showToast('Login successful! Ready to play');
+    }
+
+    function handleLogoutUser() {
+      authState.loggedIn = false;
+      saveAuthState();
+      const lm = document.getElementById('loginMobileInput');
+      const le = document.getElementById('loginEmailInput');
+      const lp = document.getElementById('loginPasswordInput');
+      if (lm) lm.value = authState.registeredUser ? authState.registeredUser.mobile : '';
+      if (le) le.value = authState.registeredUser ? (authState.registeredUser.email || '') : '';
+      if (lp) lp.value = '';
+      switchAuthMode('login');
+      syncAuthGateVisibility();
+      showToast('Logged out');
+    }
+
+    function syncAuthGateVisibility() {
+      const formsBox = document.getElementById('authFormsContainer');
+      const loggedBanner = document.getElementById('authLoggedInBanner');
+      const badge = document.getElementById('authStatusBadge');
+      const hasReg = Boolean(authState.registeredUser && authState.registeredUser.mobile && authState.registeredUser.password && authState.registeredUser.password.length === 6);
+
+      if (hasReg && authState.loggedIn) {
+        if (formsBox) formsBox.style.display = 'none';
+        if (loggedBanner) loggedBanner.style.display = 'block';
+        if (badge) { badge.textContent = 'Logged In ✅'; badge.style.color = '#4ade80'; }
+        const inM = document.getElementById('inlineLoggedMobile');
+        const inE = document.getElementById('inlineLoggedEmail');
+        const mEl = document.getElementById('accMobileVal');
+        const eEl = document.getElementById('accEmailVal');
+        const dispEmail = authState.activeEmail || authState.registeredUser.email || 'Optional (Not Set)';
+        if (inM) inM.textContent = authState.registeredUser.mobile;
+        if (inE) inE.textContent = dispEmail;
+        if (mEl) mEl.textContent = authState.registeredUser.mobile;
+        if (eEl) eEl.textContent = dispEmail;
+      } else {
+        if (formsBox) formsBox.style.display = 'block';
+        if (loggedBanner) loggedBanner.style.display = 'none';
+        if (badge) { badge.textContent = hasReg ? 'Login Required' : '6-Char Pass Required'; badge.style.color = '#fde68a'; }
+        if (hasReg) {
+          const lm = document.getElementById('loginMobileInput');
+          const le = document.getElementById('loginEmailInput');
+          if (lm && !lm.value) lm.value = authState.registeredUser.mobile;
+          if (le && !le.value && authState.registeredUser.email) le.value = authState.registeredUser.email;
+          switchAuthMode('login');
+        } else {
+          switchAuthMode('register');
+        }
+      }
+    }
+
+    syncAuthGateVisibility();
+    renderApp();
+    }
+
+    // Side random downward scrolling winner feed (random amounts, random masked users, random games)
+    const RANDOM_GAMES = ['WinGo 30s', 'WinGo 1M', 'Aviator', 'Mines', 'Dragon Tiger'];
+    function generateRandomWinItem() {
+      const prefix = Math.floor(10 + Math.random() * 89);
+      const suffix = Math.floor(10 + Math.random() * 89);
+      const userMasked = `***${prefix}${suffix}`;
+      const tierRoll = Math.random();
+      let amt;
+      if (tierRoll < 0.45) amt = Math.floor(50 + Math.random() * 450);
+      else if (tierRoll < 0.85) amt = Math.floor(500 + Math.random() * 3500);
+      else amt = Math.floor(4000 + Math.random() * 14500);
+      const game = RANDOM_GAMES[Math.floor(Math.random() * RANDOM_GAMES.length)];
+      return { userMasked, amt, game };
+    }
+
+    function buildSideWinnerFeed() {
+      const track = document.getElementById('sideWinnerTrack');
+      if (!track) return;
+      const batch = Array.from({ length: 10 }, generateRandomWinItem);
+      const renderItems = (list) => list.map(item => `
+        <div class="win-pill-item">
+          <div class="win-user">
+            <span>${item.userMasked}</span>
+            <span style="color:var(--gold); font-size:9.5px;">${item.game}</span>
+          </div>
+          <div class="win-amt">+₹${item.amt.toLocaleString('en-IN')}</div>
+        </div>
+      `).join('');
+      track.innerHTML = renderItems(batch) + renderItems(batch);
+    }
+
+    setInterval(() => {
+      const track = document.getElementById('sideWinnerTrack');
+      if (!track) return;
+      const fresh = generateRandomWinItem();
+      const html = `
+        <div class="win-pill-item">
+          <div class="win-user">
+            <span>${fresh.userMasked}</span>
+            <span style="color:var(--gold); font-size:9.5px;">${fresh.game}</span>
+          </div>
+          <div class="win-amt">+₹${fresh.amt.toLocaleString('en-IN')}</div>
+        </div>
+      `;
+      track.insertAdjacentHTML('afterbegin', html);
+      if (track.children.length > 26) {
+        track.removeChild(track.lastElementChild);
+      }
+    }, 3200);
+
+    function registerReferralCode(code) {
+      const clean = String(code || '').trim();
+      if (!clean) return false;
+      if (state.referredBy === clean) {
+        showToast('यह रेफरल कोड पहले से जुड़ा है');
+        return false;
+      }
+      state.referredBy = clean;
+      state.ledger.unshift({
+        label: `Referral Applied (${clean})`,
+        amount: 0,
+        type: 'info',
+        status: 'Linked'
+      });
+      saveState();
+      return true;
+    }
+
+
+    function applyAdminSyncFromUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const rawSync = params.get('adminSync');
+        if (!rawSync) return;
+        const parsed = JSON.parse(decodeURIComponent(escape(atob(rawSync))));
+        if (parsed && typeof parsed === 'object') {
+          if (parsed.uid) state.uid = String(parsed.uid);
+          if (parsed.upiId) state.upiId = String(parsed.upiId);
+          if (parsed.ticker) state.ticker = String(parsed.ticker);
+          if (parsed.balance !== undefined) state.balance = Number(parsed.balance);
+          if (parsed.totalDeposited !== undefined) state.totalDeposited = Number(parsed.totalDeposited);
+          saveState();
+        }
+      } catch (e) {}
+    }
+
+    function checkIncomingReferralUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const ref = (params.get('ref') || params.get('referral') || params.get('invite') || '').trim();
+        if (ref && registerReferralCode(ref)) {
+          setTimeout(() => showToast(`रेफरल कोड ${ref} लागू हो गया!`), 350);
+        }
+      } catch (e) {}
+    }
+
+    window.addEventListener('hashchange', () => {
+      const h = window.location.hash || '';
+      const m = h.match(/ref=([^&]+)/i);
+      if (m && m[1] && registerReferralCode(decodeURIComponent(m[1]))) {
+        showToast(`रेफरल कोड ${decodeURIComponent(m[1])} लागू हो गया!`);
+      }
+    });
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STATE_KEY && e.newValue) {
+        state = loadState();
+        renderApp();
+      }
+    });
+
+    function showToast(msg) {
+      const el = document.getElementById('appToast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__appT);
+      window.__appT = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function fmtINR(n) {
+      return Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function isGameUnlocked() {
+      return Number(state.totalDeposited || 0) >= MIN_DEPOSIT_UNLOCK;
+    }
+
+    function toggleLang() {
+      state.lang = state.lang === 'hi' ? 'en' : 'hi';
+      saveState();
+    }
+
+    function switchTab(tab) {
+      ['home', 'wallet', 'invite', 'account'].forEach(t => {
+        document.getElementById('view-' + t).style.display = t === tab ? 'block' : 'none';
+        document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+      });
+    }
+
+
+    let activeMiniGame = null;
+    let aviatorTimer = null;
+    let aviatorMult = 1.0;
+    let aviatorBetAmt = 0;
+    let aviatorActive = false;
+    let aviatorCrashPoint = 1.5;
+
+    let minesActive = false;
+    let minesBetAmt = 0;
+    let minesBombs = new Set();
+    let minesRevealed = new Set();
+
+
+    let hmtSelectedMult = 2;
+    let hmtSpinning = false;
+
+    function setHmtMultiplier(m) {
+      hmtSelectedMult = Number(m) || 2;
+      [2, 3, 5, 10].forEach(val => {
+        const b = document.getElementById('hmt-m-' + val);
+        if (b) b.classList.toggle('active', val === hmtSelectedMult);
+      });
+      const badge = document.getElementById('hmtBoostBadge');
+      if (badge) badge.textContent = `${hmtSelectedMult}x BOOST`;
+    }
+
+    function spinHmtGame() {
+      if (!isGameUnlocked()) { switchTab('wallet'); return; }
+      if (hmtSpinning) return;
+      const amt = Number(document.getElementById('hmtBetInput')?.value || 0);
+      if (!amt || amt < 10) { showToast('ન્યૂનતમ બેટ ₹10 છે'); return; }
+      if (amt > state.balance) { showToast('વોલેટમાં પૂરતું બેલેન્સ નથી'); return; }
+
+      state.balance = Number((state.balance - amt).toFixed(2));
+      state.ledger.unshift({ label: `HMT Mega Spin Bet (${hmtSelectedMult}x)`, amount: amt, type: 'debit', status: 'Placed' });
+      saveState();
+
+      hmtSpinning = true;
+      const spinBtn = document.getElementById('hmtSpinBtn');
+      if (spinBtn) spinBtn.disabled = true;
+
+      const symbols = ['👑', '💎', '🔥', '⚡', '🪙', '🍀'];
+      const s1 = document.getElementById('hmtSlot1');
+      const s2 = document.getElementById('hmtSlot2');
+      const s3 = document.getElementById('hmtSlot3');
+      const statusEl = document.getElementById('hmtStatusText');
+      if (statusEl) statusEl.textContent = '⚡ HMT રીલ્સ ફરી રહી છે...';
+
+      let ticks = 0;
+      const rollInt = setInterval(() => {
+        ticks++;
+        playTutTutBeep(Math.max(1, 5 - (ticks % 5)));
+        if (s1) s1.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        if (s2) s2.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        if (s3) s3.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+
+        if (ticks >= 10) {
+          clearInterval(rollInt);
+
+          // Win chance scales slightly with chosen multiplier
+          const winProb = hmtSelectedMult === 2 ? 0.50 : hmtSelectedMult === 3 ? 0.40 : hmtSelectedMult === 5 ? 0.30 : 0.18;
+          const isWin = Math.random() < winProb;
+
+          let r1, r2, r3;
+          if (isWin) {
+            const sym = symbols[Math.floor(Math.random() * symbols.length)];
+            r1 = r2 = r3 = sym;
+          } else {
+            r1 = symbols[Math.floor(Math.random() * symbols.length)];
+            r2 = symbols[Math.floor(Math.random() * symbols.length)];
+            r3 = symbols[Math.floor(Math.random() * symbols.length)];
+            if (r1 === r2 && r2 === r3) {
+              r3 = symbols[(symbols.indexOf(r3) + 1) % symbols.length];
+            }
+          }
+
+          if (s1) s1.textContent = r1;
+          if (s2) s2.textContent = r2;
+          if (s3) s3.textContent = r3;
+
+          if (isWin) {
+            const winAmt = Number((amt * hmtSelectedMult).toFixed(2));
+            state.balance = Number((state.balance + winAmt).toFixed(2));
+            state.ledger.unshift({ label: `HMT Win (${r1}${r2}${r3} • ${hmtSelectedMult}x)`, amount: winAmt, type: 'credit', status: 'Won' });
+            if (statusEl) statusEl.textContent = `🎉 HMT JACKPOT! ₹${fmtINR(winAmt)} જીત્યા!`;
+            saveState();
+            playGameTone('win');
+            showToast(`🎉 HMT में आप ₹${fmtINR(winAmt)} (${hmtSelectedMult}x) जीते!`);
+            if (typeof showWinPopup === 'function') {
+              showWinPopup(winAmt, 'HMT', `${r1}${r2}${r3}`, `${hmtSelectedMult}x Match`, 'Triple Symbol', `HMT ${hmtSelectedMult}x`);
+            }
+          } else {
+            if (statusEl) statusEl.textContent = `❌ લોસ! (${r1} | ${r2} | ${r3}) • -₹${fmtINR(amt)}`;
+            saveState();
+            playGameTone('boom');
+            showToast(`❌ લોસ! HMT (${r1} ${r2} ${r3}) • -₹${fmtINR(amt)}`);
+            showLossPopup(amt, 'HMT', `${r1} ${r2} ${r3}`, `${hmtSelectedMult}x Spin`);
+          }
+
+          hmtSpinning = false;
+          if (spinBtn) spinBtn.disabled = false;
+        }
+      }, 110);
+    }
+
+    function selectMiniGame(gameName) {
+      if (!isGameUnlocked()) {
+        showToast('🔒 पहले कम से कम ₹100 डिपॉजिट करें, तभी गेम खुलेगा!');
+        switchTab('wallet');
+        return;
+      }
+      activeMiniGame = gameName;
+      ['aviator', 'mines', 'dragon', 'hmt'].forEach(g => {
+        const el = document.getElementById('panel-' + g);
+        if (el) el.classList.toggle('active', g === gameName);
+      });
+      const targetEl = document.getElementById('panel-' + gameName);
+      if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function startAviatorRound() {
+      if (!isGameUnlocked()) { switchTab('wallet'); return; }
+      if (aviatorActive) return;
+      const amt = Number(document.getElementById('aviatorBetInput').value);
+      if (!amt || amt < 10) { showToast('न्यूनतम बेट ₹10 है'); return; }
+      if (amt > state.balance) { showToast('वॉलेट में पर्याप्त बैलेंस नहीं है'); return; }
+
+      state.balance = Number((state.balance - amt).toFixed(2));
+      state.ledger.unshift({ label: 'Gold Aviator Bet', amount: amt, type: 'debit', status: 'Placed' });
+      saveState();
+
+      aviatorBetAmt = amt;
+      aviatorMult = 1.0;
+      aviatorActive = true;
+      aviatorCrashPoint = Number((1.2 + Math.random() * 4.2).toFixed(2));
+
+      document.getElementById('aviatorStartBtn').disabled = true;
+      document.getElementById('aviatorCashoutBtn').disabled = false;
+      document.getElementById('aviatorMultDisplay').classList.remove('crashed');
+      document.getElementById('aviatorStatusText').textContent = '✈️ विमान उड़ रहा है... सही समय पर Cash Out करें!';
+
+      clearInterval(aviatorTimer);
+      aviatorTimer = setInterval(() => {
+        aviatorMult = Number((aviatorMult + 0.08).toFixed(2));
+        document.getElementById('aviatorMultDisplay').textContent = aviatorMult.toFixed(2) + 'x';
+        if (aviatorMult >= aviatorCrashPoint) {
+          clearInterval(aviatorTimer);
+          aviatorActive = false;
+          document.getElementById('aviatorStartBtn').disabled = false;
+          document.getElementById('aviatorCashoutBtn').disabled = true;
+          document.getElementById('aviatorMultDisplay').classList.add('crashed');
+          document.getElementById('aviatorStatusText').textContent = `❌ लॉस! क्रैश हो गया @ ${aviatorMult.toFixed(2)}x (-₹${fmtINR(aviatorBetAmt)})`;
+          playGameTone('boom');
+          showToast(`❌ लॉस! Aviator @ ${aviatorMult.toFixed(2)}x क्रैश (-₹${fmtINR(aviatorBetAmt)})`);
+          showLossPopup(aviatorBetAmt, 'AVIATOR', `Crash @ ${aviatorMult.toFixed(2)}x`, `Bet ₹${fmtINR(aviatorBetAmt)}`);
+        }
+      }, 180);
+    }
+
+    function cashoutAviator() {
+      if (!aviatorActive) return;
+      clearInterval(aviatorTimer);
+      aviatorActive = false;
+      const winAmt = Number((aviatorBetAmt * aviatorMult).toFixed(2));
+      state.balance = Number((state.balance + winAmt).toFixed(2));
+      state.ledger.unshift({ label: `Aviator Win (${aviatorMult.toFixed(2)}x)`, amount: winAmt, type: 'credit', status: 'Won' });
+      document.getElementById('aviatorStartBtn').disabled = false;
+      document.getElementById('aviatorCashoutBtn').disabled = true;
+      document.getElementById('aviatorStatusText').textContent = `🎉 Cash Out सफल! आपने ₹${fmtINR(winAmt)} जीते!`;
+      saveState();
+      showToast(`🎉 Aviator में आप ₹${fmtINR(winAmt)} जीते!`);
+      playGameTone('win');
+      if (typeof showWinPopup === 'function') {
+        showWinPopup(winAmt, 'AVIATOR', aviatorMult.toFixed(2) + 'x', 'Gold Multiplier', 'Cash Out', `Aviator @ ${aviatorMult.toFixed(2)}x`);
+      }
+    }
+
+    function renderMinesBoard() {
+      const board = document.getElementById('minesBoard');
+      if (!board) return;
+      board.innerHTML = '';
+      for (let idx = 0; idx < 25; idx++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mine-cell';
+        if (minesRevealed.has(idx)) {
+          if (minesBombs.has(idx)) {
+            btn.classList.add('boom');
+            btn.textContent = '💣';
+          } else {
+            btn.classList.add('safe');
+            btn.textContent = '💎';
+          }
+        } else {
+          btn.textContent = '?';
+        }
+        btn.onclick = () => clickMineCell(idx);
+        board.appendChild(btn);
+      }
+      const mult = Number((1 + minesRevealed.size * 0.25).toFixed(2));
+      document.getElementById('minesMultBadge').textContent = mult.toFixed(2) + 'x';
+    }
+
+    function startMinesGame() {
+      if (!isGameUnlocked()) { switchTab('wallet'); return; }
+      const amt = Number(document.getElementById('minesBetInput').value);
+      if (!amt || amt < 10) { showToast('न्यूनतम बेट ₹10 है'); return; }
+      if (amt > state.balance) { showToast('वॉलेट में पर्याप्त बैलेंस नहीं है'); return; }
+
+      state.balance = Number((state.balance - amt).toFixed(2));
+      state.ledger.unshift({ label: 'Royal Mines Bet', amount: amt, type: 'debit', status: 'Placed' });
+      saveState();
+
+      minesBetAmt = amt;
+      minesActive = true;
+      minesRevealed = new Set();
+      minesBombs = new Set();
+      while (minesBombs.size < 4) {
+        minesBombs.add(Math.floor(Math.random() * 25));
+      }
+      document.getElementById('minesCashoutBtn').disabled = false;
+      document.getElementById('minesStatusText').textContent = '💎 किसी भी ? बॉक्स पर क्लिक करें';
+      renderMinesBoard();
+    }
+
+    function clickMineCell(idx) {
+      if (!minesActive || minesRevealed.has(idx)) return;
+      minesRevealed.add(idx);
+      if (minesBombs.has(idx)) {
+        minesActive = false;
+        minesBombs.forEach(b => minesRevealed.add(b));
+        document.getElementById('minesCashoutBtn').disabled = true;
+        document.getElementById('minesStatusText').textContent = `❌ लॉस! Bomb लग गया (-₹${fmtINR(minesBetAmt)})`;
+        renderMinesBoard();
+        playGameTone('boom');
+        showToast(`❌ लॉस! Bomb लगा (-₹${fmtINR(minesBetAmt)})`);
+        showLossPopup(minesBetAmt, 'MINES', 'Bomb Hit', `Bet ₹${fmtINR(minesBetAmt)}`);
+        return;
+      }
+      renderMinesBoard();
+      const mult = Number((1 + minesRevealed.size * 0.25).toFixed(2));
+      document.getElementById('minesStatusText').textContent = `💎 Safe Gem! संभावित जीत: ₹${fmtINR(minesBetAmt * mult)}`;
+    }
+
+    function cashoutMinesGame() {
+      if (!minesActive || minesRevealed.size === 0) return;
+      minesActive = false;
+      const mult = Number((1 + minesRevealed.size * 0.25).toFixed(2));
+      const winAmt = Number((minesBetAmt * mult).toFixed(2));
+      state.balance = Number((state.balance + winAmt).toFixed(2));
+      state.ledger.unshift({ label: `Royal Mines Win (${mult.toFixed(2)}x)`, amount: winAmt, type: 'credit', status: 'Won' });
+      document.getElementById('minesCashoutBtn').disabled = true;
+      document.getElementById('minesStatusText').textContent = `🎉 आपने ₹${fmtINR(winAmt)} Collect किए!`;
+      saveState();
+      showToast(`🎉 Royal Mines में आप ₹${fmtINR(winAmt)} जीते!`);
+      playGameTone('win');
+      if (typeof showWinPopup === 'function') {
+        showWinPopup(winAmt, 'MINES', mult.toFixed(2) + 'x', 'Gem Hunt', `${minesRevealed.size} Gems`, `Mines @ ${mult.toFixed(2)}x`);
+      }
+    }
+
+    function playDragonTiger(side) {
+      if (!isGameUnlocked()) { switchTab('wallet'); return; }
+      const betAmt = Number(document.getElementById('dtBetInput')?.value || 20);
+      if (!betAmt || betAmt < 10) { showToast('न्यूनतम बेट ₹10 है'); return; }
+      if (betAmt > state.balance) { showToast('वॉलेट में पर्याप्त बैलेंस नहीं है'); return; }
+
+      state.balance = Number((state.balance - betAmt).toFixed(2));
+      state.ledger.unshift({ label: `Dragon Tiger Bet (${side})`, amount: betAmt, type: 'debit', status: 'Placed' });
+
+      const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+      const dIdx = Math.floor(Math.random() * ranks.length);
+      const tIdx = Math.floor(Math.random() * ranks.length);
+      document.getElementById('dtDragonCard').textContent = ranks[dIdx] + '♠';
+      document.getElementById('dtTigerCard').textContent = ranks[tIdx] + '♥';
+
+      let winner = 'Tie';
+      if (dIdx > tIdx) winner = 'Dragon';
+      else if (tIdx > dIdx) winner = 'Tiger';
+
+      if (winner === side) {
+        const mult = side === 'Tie' ? 8 : 2;
+        const winAmt = Number((betAmt * mult).toFixed(2));
+        state.balance = Number((state.balance + winAmt).toFixed(2));
+        state.ledger.unshift({ label: `Dragon Tiger Win (${side})`, amount: winAmt, type: 'credit', status: 'Won' });
+        saveState();
+        showToast(`🎉 ${winner} जीता! आप ₹${fmtINR(winAmt)} जीते!`);
+        playGameTone('win');
+      if (typeof showWinPopup === 'function') {
+          showWinPopup(winAmt, 'D-T', `${ranks[dIdx]} vs ${ranks[tIdx]}`, winner, side, `${side} (${mult}x)`);
+        }
+      } else {
+        saveState();
+        playGameTone('boom');
+        showToast(`❌ लॉस! ${winner} (${ranks[dIdx]} vs ${ranks[tIdx]}) • -₹${fmtINR(betAmt)}`);
+        showLossPopup(betAmt, 'D-T', `${winner} (${ranks[dIdx]} vs ${ranks[tIdx]})`, `Pick: ${side}`);
+      }
+    }
+
+
+    function openAdminModal() {
+      const modal = document.getElementById('adminModal');
+      if (!modal) return;
+      document.getElementById('adminUidInput').value = state.uid || '809412';
+      document.getElementById('adminUpiInput').value = state.upiId || 'jaiclub.gold@okaxis';
+      document.getElementById('adminTickerInput').value = state.ticker || '';
+      const qrUrlEl = document.getElementById('adminQrUrlInput');
+      if (qrUrlEl) qrUrlEl.value = (state.customQrDataUrl && !state.customQrDataUrl.startsWith('data:image')) ? state.customQrDataUrl : '';
+      document.getElementById('adminOverrideNumInput').value =
+        state.wingo && state.wingo.overrideNumber !== null && state.wingo.overrideNumber !== undefined
+          ? String(state.wingo.overrideNumber)
+          : '';
+      renderReadOnlyQr();
+      renderAdminDepositList();
+      modal.classList.add('show');
+    }
+
+    function closeAdminModal() {
+      const modal = document.getElementById('adminModal');
+      if (modal) modal.classList.remove('show');
+    }
+
+    function applyCustomQrDataUrl(dataUrl) {
+      const clean = String(dataUrl || '').trim();
+      if (!clean) return;
+      state.customQrDataUrl = clean;
+      try {
+        localStorage.setItem('JAICLUB_CUSTOM_QR_DATA_URL', clean);
+      } catch (err) {
+        // If image is huge and hits storage quota, downscale via canvas
+        try {
+          const imgObj = new Image();
+          imgObj.onload = function() {
+            const c = document.createElement('canvas');
+            c.width = 360;
+            c.height = 360;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(0, 0, 360, 360);
+            ctx.drawImage(imgObj, 0, 0, 360, 360);
+            const shrunk = c.toDataURL('image/jpeg', 0.85);
+            state.customQrDataUrl = shrunk;
+            try { localStorage.setItem('JAICLUB_CUSTOM_QR_DATA_URL', shrunk); } catch (e2) {}
+            saveState();
+            renderReadOnlyQr();
+          };
+          imgObj.src = clean;
+        } catch (e3) {}
+      }
+      saveState();
+      renderReadOnlyQr();
+      showToast('✅ आपका नया QR कोड सेट हो गया!');
+    }
+
+    function handleAdminQrUpload(event) {
+      const file = event && event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const rawUrl = String(e.target.result || '');
+        if (!rawUrl) return;
+        const imgObj = new Image();
+        imgObj.onload = function() {
+          try {
+            const c = document.createElement('canvas');
+            const maxDim = 420;
+            const scale = Math.min(1, maxDim / Math.max(imgObj.width || 420, imgObj.height || 420));
+            c.width = Math.max(120, Math.round((imgObj.width || 420) * scale));
+            c.height = Math.max(120, Math.round((imgObj.height || 420) * scale));
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, c.width, c.height);
+            ctx.drawImage(imgObj, 0, 0, c.width, c.height);
+            applyCustomQrDataUrl(c.toDataURL('image/png'));
+          } catch (err) {
+            applyCustomQrDataUrl(rawUrl);
+          }
+        };
+        imgObj.onerror = function() {
+          applyCustomQrDataUrl(rawUrl);
+        };
+        imgObj.src = rawUrl;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleAdminQrUrlChange(event) {
+      const val = String(event && event.target && event.target.value || '').trim();
+      if (!val) return;
+      applyCustomQrDataUrl(val);
+    }
+
+    function resetAdminQrToDefault() {
+      state.customQrDataUrl = '';
+      try {
+        localStorage.removeItem('JAICLUB_CUSTOM_QR_DATA_URL');
+      } catch (err) {}
+      const inp = document.getElementById('adminQrFileInput');
+      if (inp) inp.value = '';
+      const urlInp = document.getElementById('adminQrUrlInput');
+      if (urlInp) urlInp.value = '';
+      saveState();
+      renderReadOnlyQr();
+      showToast('Default QR बहाल किया गया');
+    }
+
+    function saveAdminSettings() {
+      const newUid = String(document.getElementById('adminUidInput')?.value || '').trim();
+      const newUpi = String(document.getElementById('adminUpiInput')?.value || '').trim();
+      const newTicker = String(document.getElementById('adminTickerInput')?.value || '').trim();
+
+      if (newUid) state.uid = newUid;
+      if (newUpi) state.upiId = newUpi;
+      if (newTicker) state.ticker = newTicker;
+
+      const persistedQr = state.customQrDataUrl || localStorage.getItem('JAICLUB_CUSTOM_QR_DATA_URL') || '';
+      if (persistedQr) state.customQrDataUrl = persistedQr;
+
+      saveState();
+      closeAdminModal();
+      showToast(`✅ UID (${state.uid}), QR व UPI (${state.upiId}) सेव हो गए!`);
+    }
+
+    function renderAdminDepositList() {
+      const box = document.getElementById('adminDepositList');
+      if (!box) return;
+      const deps = (state.walletRequests || [])
+        .map((r, idx) => ({ r, idx }))
+        .filter(item => item.r.type === 'Deposit');
+
+      if (deps.length === 0) {
+        box.innerHTML = '<div style="font-size:11px; color:var(--muted);">कोई डिपॉजिट रिक्वेस्ट नहीं है</div>';
+        return;
+      }
+
+      box.innerHTML = deps.map(({ r, idx }) => `
+        <div class="admin-req-row">
+          <div>
+            <strong>₹${fmtINR(r.amount)}</strong> • UTR: <span>${r.utr || '-'}</span><br/>
+            <span style="color:${r.status === 'Approved' ? '#4ade80' : r.status === 'Rejected' ? '#f87171' : '#facc15'}; font-weight:800;">${r.status}</span>
+          </div>
+          ${r.status === 'Pending'
+            ? `<button type="button" class="btn-gold" style="padding:5px 9px; font-size:11px;" onclick="approveAdminDeposit(${idx})">Approve</button>`
+            : `<span style="font-size:10.5px; color:var(--muted);">Done</span>`}
+        </div>
+      `).join('');
+    }
+
+    function approveAdminDeposit(reqIndex) {
+      const req = state.walletRequests && state.walletRequests[reqIndex];
+      if (!req || req.status === 'Approved') return;
+      const amt = Number(req.amount || 0);
+      req.status = 'Approved';
+      state.totalDeposited = Number((Number(state.totalDeposited || 0) + amt).toFixed(2));
+      state.balance = Number((Number(state.balance || 0) + amt).toFixed(2));
+      state.ledger.unshift({
+        label: `Deposit Approved (UTR: ${req.utr || '-'})`,
+        amount: amt,
+        type: 'credit',
+        status: 'Approved'
+      });
+      saveState();
+      renderAdminDepositList();
+      showToast(`✅ ₹${fmtINR(amt)} डिपॉजिट अप्रूव हो गया!`);
+    }
+
+    function adminQuickAddDeposit(amt) {
+      const val = Number(amt || 100);
+      state.totalDeposited = Number((Number(state.totalDeposited || 0) + val).toFixed(2));
+      state.balance = Number((Number(state.balance || 0) + val).toFixed(2));
+      state.walletRequests.unshift({
+        type: 'Deposit',
+        amount: val,
+        utr: 'ADMIN-' + Math.floor(100000 + Math.random() * 900000),
+        status: 'Approved',
+        time: new Date().toLocaleTimeString()
+      });
+      state.ledger.unshift({
+        label: `Admin Instant Deposit (+₹${fmtINR(val)})`,
+        amount: val,
+        type: 'credit',
+        status: 'Approved'
+      });
+      saveState();
+      renderAdminDepositList();
+      showToast(`✅ +₹${fmtINR(val)} डिपॉजिट जुड़ गया और गेम्स अनलॉक हो गए!`);
+    }
+
+    function adminQuickAddBalance(amt) {
+      const val = Number(amt || 500);
+      state.balance = Number((Number(state.balance || 0) + val).toFixed(2));
+      state.ledger.unshift({
+        label: `Admin Bonus (+₹${fmtINR(val)})`,
+        amount: val,
+        type: 'credit',
+        status: 'Credited'
+      });
+      saveState();
+      showToast(`✅ वॉलेट में +₹${fmtINR(val)} जुड़ गए!`);
+    }
+
+    function setAdminWingoOverride() {
+      const raw = document.getElementById('adminOverrideNumInput')?.value;
+      if (raw === '' || raw === null || raw === undefined) {
+        state.wingo.overrideNumber = null;
+        saveState();
+        showToast('WinGo Override हटाया गया');
+        return;
+      }
+      const n = Number(raw);
+      if (Number.isNaN(n) || n < 0 || n > 9) {
+        showToast('0 से 9 के बीच नंबर डालें');
+        return;
+      }
+      state.wingo.overrideNumber = n;
+      saveState();
+      showToast(`🎯 अगला WinGo नंबर #${n} सेट हो गया!`);
+    }
+
+    function openGameCheck(gameName) {
+      if (!isGameUnlocked()) {
+        showToast('🔒 पहले कम से कम ₹100 डिपॉजिट करें, तभी गेम खुलेगा!');
+        switchTab('wallet');
+        return;
+      }
+      if (gameName === 'wingo') {
+        document.getElementById('wingoArenaCard').scrollIntoView({ behavior: 'smooth' });
+      } else if (['aviator', 'mines', 'dragon', 'hmt'].includes(gameName)) {
+        selectMiniGame(gameName);
+      }
+    }
+
+    function setWingoMode(sec) {
+      if (!isGameUnlocked()) {
+        showToast('🔒 पहले ₹100 डिपॉजिट करें');
+        return;
+      }
+      state.wingo.interval = sec;
+      saveState();
+    }
+
+    function buildWingoNumbers() {
+      const grid = document.getElementById('wingoNumGrid');
+      grid.innerHTML = '';
+      for (let i = 0; i <= 9; i++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'n-ball';
+        btn.textContent = String(i);
+        if (i === 0) btn.style.background = 'linear-gradient(135deg, #ef4444 50%, #9333ea 50%)';
+        else if (i === 5) btn.style.background = 'linear-gradient(135deg, #22c55e 50%, #9333ea 50%)';
+        else if ([1, 3, 7, 9].includes(i)) btn.style.background = 'linear-gradient(135deg, #22c55e, #15803d)';
+        else btn.style.background = 'linear-gradient(135deg, #ef4444, #b91c1c)';
+        btn.onclick = () => openBetModal(`Number: ${i}`, String(i));
+        grid.appendChild(btn);
+      }
+    }
+
+    function openBetModal(title, pick) {
+      if (getWinGoRemainingSeconds() <= 5) {
+        showToast('⏳ अंतिम 5 सेकंड बाकी हैं — अब बेट नहीं लगा सकते!');
+        return;
+      }
+      if (!isGameUnlocked()) {
+        showToast('🔒 मिनिमम ₹100 डिपॉजिट किए बिना गेम नहीं खुलेगा!');
+        switchTab('wallet');
+        return;
+      }
+      pendingBetSelection = { title, pick };
+      document.getElementById('betTargetTitle').textContent = title;
+      document.getElementById('modalAvailBal').textContent = fmtINR(state.balance);
+      document.getElementById('betModal').classList.add('show');
+    }
+
+
+
+    let lastWinRecord = null;
+
+    function updateWinGoBetSlipUI() {
+      const period = String(state.wingo.periodCounter);
+      const roundBets = activeBets.filter(b => b.period === period);
+      const totalAmt = roundBets.reduce((s, b) => s + Number(b.amount || 0), 0);
+      const cntEl = document.getElementById('activeBetCount');
+      const sumEl = document.getElementById('activeBetSum');
+      if (cntEl) cntEl.textContent = String(roundBets.length);
+      if (sumEl) sumEl.textContent = `₹${fmtINR(totalAmt)}`;
+    }
+
+
+    let gameSoundEnabled = true;
+
+    function playGameTone(kind) {
+      if (!gameSoundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (kind === 'win') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(1046.5, ctx.currentTime + 0.28);
+          gain.gain.setValueAtTime(0.45, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.32);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.33);
+        } else if (kind === 'boom') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(190, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(65, ctx.currentTime + 0.25);
+          gain.gain.setValueAtTime(0.45, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.26);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.27);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, ctx.currentTime);
+          gain.gain.setValueAtTime(0.28, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.09);
+        }
+      } catch (e) {}
+    }
+
+    function toggleGameSound() {
+      gameSoundEnabled = !gameSoundEnabled;
+      const btn = document.getElementById('soundToggleBtn');
+      if (btn) btn.textContent = gameSoundEnabled ? '🔊 Sound ON' : '🔇 Sound OFF';
+      showToast(gameSoundEnabled ? 'साउंड चालू किया गया' : 'साउंड बंद किया गया');
+    }
+
+
+    let lastLossRecord = null;
+
+    function showLossPopup(amount, period, detailLabel, betPick) {
+      const amtNum = Number(amount || 0);
+      if (amtNum <= 0) return;
+      lastLossRecord = {
+        amount: amtNum,
+        period: String(period || '-'),
+        detailLabel: String(detailLabel || 'Loss'),
+        betPick: String(betPick || 'Bet')
+      };
+
+      const strip = document.getElementById('wingoLiveLossStrip');
+      const stripTxt = document.getElementById('wingoLiveLossText');
+      if (strip && stripTxt) {
+        stripTxt.textContent = `-₹${fmtINR(amtNum)} (${lastLossRecord.period} • ${lastLossRecord.detailLabel})`;
+        strip.classList.add('show');
+      }
+
+      const modal = document.getElementById('lossResultModal');
+      if (!modal) return;
+      document.getElementById('lossModalTitle').textContent = 'लॉस — इस राउंड में जीत नहीं मिली';
+      document.getElementById('lossModalAmount').textContent = `-₹${fmtINR(amtNum)}`;
+      document.getElementById('lossModalDetail').textContent = `Period/Round: ${lastLossRecord.period} | ${lastLossRecord.detailLabel}`;
+      document.getElementById('lossMetaPick').textContent = lastLossRecord.betPick;
+      document.getElementById('lossMetaBal').textContent = `₹${fmtINR(state.balance)}`;
+      modal.classList.add('show');
+    }
+
+    function reopenLastLossPopup() {
+      if (!lastLossRecord) return;
+      showLossPopup(
+        lastLossRecord.amount,
+        lastLossRecord.period,
+        lastLossRecord.detailLabel,
+        lastLossRecord.betPick
+      );
+    }
+
+    function closeLossModal() {
+      const modal = document.getElementById('lossResultModal');
+      if (modal) modal.classList.remove('show');
+    }
+
+    function showWinPopup(amount, period, num, color, bs, matchedPick) {
+      lastWinRecord = { amount, period, num, color, bs, matchedPick: matchedPick || 'WinGo Pick' };
+      const strip = document.getElementById('wingoLiveWinStrip');
+      const stripTxt = document.getElementById('wingoLiveWinText');
+      if (strip && stripTxt) {
+        stripTxt.textContent = `+₹${fmtINR(amount)} (Period ${period} • #${num} ${color})`;
+        strip.classList.add('show');
+      }
+
+      const modal = document.getElementById('winCelebrationModal');
+      if (!modal) return;
+      document.getElementById('winModalTitle').textContent = 'WinGo कलर ट्रेडिंग विनिंग!';
+      document.getElementById('winModalAmount').textContent = `+₹${fmtINR(amount)}`;
+      document.getElementById('winModalDetail').textContent = `Period: ${period} | Result: ${num} (${color} • ${bs})`;
+      document.getElementById('winMetaPick').textContent = lastWinRecord.matchedPick;
+      document.getElementById('winMetaBal').textContent = `₹${fmtINR(state.balance)}`;
+      modal.classList.add('show');
+    }
+
+    function reopenLastWinPopup() {
+      if (!lastWinRecord) return;
+      showWinPopup(
+        lastWinRecord.amount,
+        lastWinRecord.period,
+        lastWinRecord.num,
+        lastWinRecord.color,
+        lastWinRecord.bs,
+        lastWinRecord.matchedPick
+      );
+    }
+
+    function closeWinModal() {
+      const modal = document.getElementById('winCelebrationModal');
+      if (modal) modal.classList.remove('show');
+    }
+
+    function closeBetModal() {
+      document.getElementById('betModal').classList.remove('show');
+    }
+
+    function confirmPlaceBet() {
+      if (getWinGoRemainingSeconds() <= 5) {
+        closeBetModal();
+        showToast('⏳ अंतिम 5 सेकंड बाकी हैं — अब बेट नहीं लगा सकते!');
+        return;
+      }
+      if (!isGameUnlocked()) {
+        closeBetModal();
+        showToast('🔒 पहले ₹100 डिपॉजिट करें');
+        return;
+      }
+      const amt = Number(document.getElementById('betAmtInput').value);
+      if (!amt || amt < 10) { showToast('न्यूनतम बेट ₹10 है'); return; }
+      if (amt > state.balance) { showToast('वॉलेट में पर्याप्त बैलेंस नहीं है'); return; }
+
+      state.balance = Number((state.balance - amt).toFixed(2));
+      activeBets.push({
+        period: String(state.wingo.periodCounter),
+        pick: pendingBetSelection.pick,
+        amount: amt
+      });
+      state.ledger.unshift({
+        label: `WinGo Bet (${pendingBetSelection.title})`,
+        amount: amt,
+        type: 'debit',
+        status: 'Placed'
+      });
+      closeBetModal();
+      updateWinGoBetSlipUI();
+      saveState();
+      playGameTone('click');
+      showToast(`₹${amt} की बेट लग गई!`);
+    }
+
+    function getColorAndBS(n) {
+      const x = Number(n);
+      if (x === 0) return { color: 'Violet/Red', bs: 'Small' };
+      if (x === 5) return { color: 'Violet/Green', bs: 'Big' };
+      if ([1, 3, 7, 9].includes(x)) return { color: 'Green', bs: x >= 5 ? 'Big' : 'Small' };
+      return { color: 'Red', bs: x >= 5 ? 'Big' : 'Small' };
+    }
+
+    function settleWingoRound() {
+      const sec = state.wingo.interval || 30;
+      const num = state.wingo.overrideNumber !== null && state.wingo.overrideNumber !== undefined
+        ? Number(state.wingo.overrideNumber)
+        : Math.floor(Math.random() * 10);
+      const meta = getColorAndBS(num);
+      const period = String(state.wingo.periodCounter);
+
+      const roundBetsList = activeBets.filter(b => b.period === period);
+      const totalStakedInRound = roundBetsList.reduce((s, b) => s + Number(b.amount || 0), 0);
+      const stakedPicksSummary = roundBetsList.map(b => `${b.pick} (₹${fmtINR(b.amount)})`).join(', ');
+      let totalWon = 0;
+      let winningPicks = [];
+      roundBetsList.forEach(b => {
+        let wonForBet = 0;
+        if (b.pick === String(num)) wonForBet = b.amount * 9;
+        else if (b.pick === 'Green' && meta.color.includes('Green')) wonForBet = b.amount * (num === 5 ? 1.5 : 2);
+        else if (b.pick === 'Red' && meta.color.includes('Red')) wonForBet = b.amount * (num === 0 ? 1.5 : 2);
+        else if (b.pick === 'Violet' && meta.color.includes('Violet')) wonForBet = b.amount * 4.5;
+        else if (b.pick === meta.bs) wonForBet = b.amount * 2;
+
+        if (wonForBet > 0) {
+          totalWon += wonForBet;
+          winningPicks.push(`${b.pick} (₹${fmtINR(wonForBet)})`);
+        }
+      });
+      activeBets = activeBets.filter(b => b.period !== period);
+
+      if (totalWon > 0) {
+        state.balance = Number((state.balance + totalWon).toFixed(2));
+        state.ledger.unshift({
+          label: `WinGo Win (#${num})`,
+          amount: totalWon,
+          type: 'credit',
+          status: 'Won'
+        });
+        showToast(`🎉 बधाई हो! आप ₹${fmtINR(totalWon)} जीते!`);
+        showWinPopup(totalWon, period, num, meta.color, meta.bs, winningPicks.join(', '));
+      } else if (totalStakedInRound > 0) {
+        const netLoss = Number(totalStakedInRound.toFixed(2));
+        playGameTone('boom');
+        showToast(`❌ लॉस! Period ${period} में -₹${fmtINR(netLoss)}`);
+        showLossPopup(netLoss, period, `Result #${num} (${meta.color} • ${meta.bs})`, stakedPicksSummary);
+      }
+
+      if (!state.wingo.history[sec]) state.wingo.history[sec] = [];
+      state.wingo.history[sec].unshift({ period, num, color: meta.color, bs: meta.bs });
+      state.wingo.history[sec] = state.wingo.history[sec].slice(0, 10);
+      state.wingo.periodCounter += 1;
+      state.wingo.overrideNumber = null;
+      saveState();
+    }
+
+
+    function getWinGoRemainingSeconds() {
+      const sec = state.wingo.interval || 30;
+      const nowSec = Math.floor(Date.now() / 1000);
+      const rem = sec - (nowSec % sec);
+      return rem === 0 ? sec : rem;
+    }
+
+    let sharedGameAudioCtx = null;
+    function getSharedAudioCtx() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!sharedGameAudioCtx) {
+        sharedGameAudioCtx = new AudioCtx();
+      }
+      if (sharedGameAudioCtx.state === 'suspended') {
+        sharedGameAudioCtx.resume().catch(() => {});
+      }
+      return sharedGameAudioCtx;
+    }
+
+    // Unlock audio smoothly on first user tap anywhere
+    document.addEventListener('pointerdown', () => { getSharedAudioCtx(); }, { once: true });
+
+    function playTutTutBeep(remSec) {
+      if (typeof gameSoundEnabled !== 'undefined' && !gameSoundEnabled) return;
+      try {
+        const ctx = getSharedAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        // Escalating pitch for final 5, 4, 3, 2, 1 seconds!
+        const r = Number(remSec) || 5;
+        const pitchMap = {
+          5: 523.25,  // C5
+          4: 587.33,  // D5
+          3: 659.25,  // E5
+          2: 783.99,  // G5
+          1: 1046.50  // C6 (High dramatic finish bell)
+        };
+        const baseFreq = pitchMap[r] || 523.25;
+        const isFinalSec = (r === 1);
+
+        const master = ctx.createGain();
+        master.gain.setValueAtTime(0.001, now);
+        master.gain.linearRampToValueAtTime(isFinalSec ? 0.55 : 0.42, now + 0.012);
+        master.gain.exponentialRampToValueAtTime(0.001, now + (isFinalSec ? 0.65 : 0.42));
+        master.connect(ctx.destination);
+
+        // 1. Warm sub-bass "डुम" punch
+        const sub = ctx.createOscillator();
+        const subGain = ctx.createGain();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(140, now);
+        sub.frequency.exponentialRampToValueAtTime(48, now + 0.22);
+        subGain.gain.setValueAtTime(0.75, now);
+        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        sub.connect(subGain);
+        subGain.connect(master);
+        sub.start(now);
+        sub.stop(now + 0.25);
+
+        // 2. Crisp crystal casino bell chime
+        const bell = ctx.createOscillator();
+        bell.type = 'triangle';
+        bell.frequency.setValueAtTime(baseFreq, now);
+        if (isFinalSec) {
+          bell.frequency.setValueAtTime(baseFreq, now);
+          bell.frequency.setValueAtTime(baseFreq * 1.25, now + 0.14);
+        }
+        bell.connect(master);
+        bell.start(now);
+        bell.stop(now + (isFinalSec ? 0.66 : 0.44));
+
+        // 3. Harmonic shimmer overtone for rich stereo-like feel
+        const shimmer = ctx.createOscillator();
+        const shimGain = ctx.createGain();
+        shimmer.type = 'sine';
+        shimmer.frequency.setValueAtTime(baseFreq * 2, now);
+        shimGain.gain.setValueAtTime(0.28, now);
+        shimGain.gain.exponentialRampToValueAtTime(0.001, now + (isFinalSec ? 0.55 : 0.32));
+        shimmer.connect(shimGain);
+        shimGain.connect(master);
+        shimmer.start(now);
+        shimmer.stop(now + (isFinalSec ? 0.58 : 0.35));
+      } catch (e) {}
+    }
+
+    function syncWinGoFiveSecLockUI(rem) {
+      const lockedByTime = rem <= 5;
+      const notice = document.getElementById('wingo5SecLockNotice');
+      const timerEl = document.getElementById('wingoTimer');
+      const controlsWrap = document.getElementById('wingoBetControlsWrap');
+
+      if (notice) notice.classList.toggle('show', lockedByTime);
+      if (timerEl) timerEl.classList.toggle('danger-tick', lockedByTime);
+      if (controlsWrap) controlsWrap.classList.toggle('bet-controls-disabled', lockedByTime);
+
+      if (lockedByTime) {
+        const betModal = document.getElementById('betModal');
+        if (betModal && betModal.classList.contains('show')) {
+          closeBetModal();
+          showToast('⏳ अंतिम 5 सेकंड में बेट लगाना बंद है!');
+        }
+      }
+    }
+
+    setInterval(() => {
+      const sec = state.wingo.interval || 30;
+      const nowSec = Math.floor(Date.now() / 1000);
+      const rawRem = sec - (nowSec % sec);
+      const rem = rawRem === 0 ? sec : rawRem;
+      const mm = String(Math.floor(rem / 60)).padStart(2, '0');
+      const ss = String(rem % 60).padStart(2, '0');
+      const timerEl = document.getElementById('wingoTimer');
+      if (timerEl) timerEl.textContent = `${mm}:${ss}`;
+
+      syncWinGoFiveSecLockUI(rem);
+
+      // 5 मिनट (300s) बाकी होने पर "टूट-टूट" (tut-tut) आवाज़
+      const fiveMinKey = `${state.wingo.periodCounter}_${sec}`;
+      if (sec === 300 && rem === 300 && window.__lastFiveMinTutKey !== fiveMinKey) {
+        window.__lastFiveMinTutKey = fiveMinKey;
+        playTutTutBeep(5);
+      }
+
+      // अंतिम 5 सेकंड (5, 4, 3, 2, 1) में मस्त चढ़ती हुई कसीनो काउंटडाउन बीट
+      if (rem <= 5 && window.__lastFiveSecTutSec !== nowSec) {
+        window.__lastFiveSecTutSec = nowSec;
+        playTutTutBeep(rem);
+      }
+
+      if (rawRem === sec && window.__lastSettledSec !== nowSec) {
+        window.__lastSettledSec = nowSec;
+        if (isGameUnlocked()) settleWingoRound();
+      }
+    }, 1000);
+
+    function renderReadOnlyQr() {
+      const c = document.getElementById('gameQrCanvas');
+      const img = document.getElementById('gameQrImg');
+      const customQr = state.customQrDataUrl || localStorage.getItem('JAICLUB_CUSTOM_QR_DATA_URL') || '';
+      const badge = document.getElementById('adminQrStatusBadge');
+      const cap = document.getElementById('adminQrCaption');
+      if (customQr) {
+        state.customQrDataUrl = customQr;
+        img.src = customQr;
+        img.style.display = 'block';
+        if (c) c.style.display = 'none';
+        const prev = document.getElementById('adminQrPreviewImg');
+        if (prev) prev.src = customQr;
+        if (badge) { badge.textContent = 'Custom QR Active ✅'; badge.style.color = '#4ade80'; badge.style.borderColor = '#4ade80'; }
+        if (cap) cap.textContent = 'आपका अपलोड किया हुआ QR कोड सक्रिय है।';
+        return;
+      }
+      if (badge) { badge.textContent = 'Default QR'; badge.style.color = 'var(--gold-hi)'; badge.style.borderColor = 'var(--gold)'; }
+      if (cap) cap.textContent = 'अभी Default QR दिख रहा है — अपना QR चुनने पर यहाँ और Deposit में दोनों जगह आपका QR दिखेगा।';
+      const ctx = c.getContext('2d');
+      const sz = 176, cells = 25, cs = Math.floor(sz / cells), off = Math.floor((sz - cells * cs) / 2);
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, sz, sz);
+      let seed = 442356308;
+      const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+      const isF = (r, col) => (r < 7 && col < 7) || (r < 7 && col >= cells - 7) || (r >= cells - 7 && col < 7);
+
+      ctx.fillStyle = '#111827';
+      for (let r = 0; r < cells; r++) {
+        for (let col = 0; col < cells; col++) {
+          if (r >= 9 && r <= 15 && col >= 9 && col <= 15) continue;
+          if (!isF(r, col) && rnd() > 0.52) ctx.fillRect(off + col * cs, off + r * cs, cs - 0.5, cs - 0.5);
+        }
+      }
+      [[0, 0], [0, cells - 7], [cells - 7, 0]].forEach(([fr, fc]) => {
+        const x = off + fc * cs, y = off + fr * cs, b = 7 * cs;
+        ctx.fillStyle = '#111827'; ctx.fillRect(x, y, b, b);
+        ctx.fillStyle = '#fff'; ctx.fillRect(x + cs, y + cs, 5 * cs, 5 * cs);
+        ctx.fillStyle = '#111827'; ctx.fillRect(x + 2 * cs, y + 2 * cs, 3 * cs, 3 * cs);
+      });
+      const generatedUrl = c.toDataURL('image/png');
+      img.src = generatedUrl;
+      img.style.display = 'block';
+      c.style.display = 'none';
+      const prev = document.getElementById('adminQrPreviewImg');
+      if (prev) prev.src = generatedUrl;
+    }
+
+    function forceCopyText(text, successMsg) {
+      const str = String(text || '');
+      if (!str) return;
+
+      if (navigator.clipboard && window.isSecureContext && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(str).then(() => {
+          showToast(successMsg);
+        }).catch(() => {
+          legacyExecCopy(str, successMsg);
+        });
+        return;
+      }
+      legacyExecCopy(str, successMsg);
+    }
+
+    function legacyExecCopy(str, successMsg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = str;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '0';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, str.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) {
+          showToast(successMsg);
+        } else {
+          window.prompt('Copy करें:', str);
+        }
+      } catch (e) {
+        window.prompt('Copy करें:', str);
+      }
+    }
+
+    function copyUpiId() {
+      const upi = state.upiId || 'jaiclub.gold@okaxis';
+      forceCopyText(upi, `UPI (${upi}) कॉपी हो गया!`);
+    }
+
+    function setDepAmt(val) {
+      document.getElementById('depAmtInput').value = val;
+    }
+
+    function submitDepositReq() {
+      const amt = Number(document.getElementById('depAmtInput').value);
+      const utr = document.getElementById('depUtrInput').value.trim();
+      if (!amt || amt < MIN_DEPOSIT_UNLOCK) {
+        showToast('न्यूनतम डिपॉजिट राशि ₹100 अनिवार्य है!');
+        return;
+      }
+      if (utr.length < 6) {
+        showToast('कृपया सही UTR / Ref नंबर दर्ज करें');
+        return;
+      }
+      state.walletRequests.unshift({
+        type: 'Deposit',
+        amount: amt,
+        utr,
+        status: 'Pending',
+        time: new Date().toLocaleTimeString()
+      });
+      state.ledger.unshift({
+        label: `Deposit Request (UTR: ${utr})`,
+        amount: amt,
+        type: 'credit',
+        status: 'Pending'
+      });
+      document.getElementById('depUtrInput').value = '';
+      saveState();
+      showToast('डिपॉजिट रिक्वेस्ट सबमिट हो गई!');
+    }
+
+    function submitWithdrawReq() {
+      if (!isGameUnlocked()) {
+        showToast('🔒 पहले कम से कम ₹100 डिपॉजिट करें');
+        return;
+      }
+      const amt = Number(document.getElementById('wdAmtInput').value);
+      const dest = document.getElementById('wdDestInput').value.trim();
+      if (!amt || amt < 200) { showToast('न्यूनतम विड्रॉल ₹200 है'); return; }
+      if (amt > state.balance) { showToast('पर्याप्त बैलेंस नहीं है'); return; }
+      if (!dest) { showToast('UPI ID या बैंक विवरण दर्ज करें'); return; }
+
+      state.balance = Number((state.balance - amt).toFixed(2));
+      state.walletRequests.unshift({
+        type: 'Withdraw',
+        amount: amt,
+        dest,
+        status: 'Pending',
+        time: new Date().toLocaleTimeString()
+      });
+      state.ledger.unshift({
+        label: `Withdraw Request (${dest})`,
+        amount: amt,
+        type: 'debit',
+        status: 'Pending'
+      });
+      document.getElementById('wdAmtInput').value = '';
+      saveState();
+      showToast('विड्रॉल रिक्वेस्ट सबमिट हो गई!');
+    }
+
+    function getWorkingReferralUrl() {
+      const base = window.location.href.split('?')[0].split('#')[0];
+      const code = state.referralCode || '442356308670';
+      return `${base}?ref=${encodeURIComponent(code)}`;
+    }
+
+    function copyReferralCode() {
+      const code = state.referralCode || '442356308670';
+      forceCopyText(code, `रेफरल कोड (${code}) कॉपी हो गया!`);
+    }
+
+    function copyReferralLink() {
+      forceCopyText(getWorkingReferralUrl(), 'रेफरल लिंक कॉपी हो गया!');
+    }
+
+    async function shareReferralLink() {
+      const code = state.referralCode || '442356308670';
+      const link = getWorkingReferralUrl();
+      const shareText = `JaiClub Crimson Gold जॉइन करें! Referral Code: ${code} | Link: ${link}`;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'JaiClub Crimson Gold', text: shareText, url: link });
+          return;
+        } catch (e) {}
+      }
+      window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank');
+    }
+
+    function applyFriendReferralCode() {
+      const input = document.getElementById('applyRefCodeInput');
+      const code = input.value.trim();
+      if (!code) { showToast('रेफरल कोड दर्ज करें'); return; }
+      if (registerReferralCode(code)) {
+        input.value = '';
+        showToast(`रेफरल कोड (${code}) सफलतापूर्वक जुड़ गया!`);
+      }
+    }
+
+    function simulateReferralJoin() {
+      state.inviteCount += 1;
+      state.balance = Number((state.balance + INVITE_BONUS).toFixed(2));
+      state.ledger.unshift({
+        label: `Referral Bonus (+₹20 • Friend #${state.inviteCount})`,
+        amount: INVITE_BONUS,
+        type: 'credit',
+        status: 'Credited'
+      });
+      saveState();
+      showToast('🎉 रेफरल सफल! आपके वॉलेट में +₹20 जुड़ गए!');
+    }
+
+    function renderApp() {
+      const unlocked = isGameUnlocked();
+
+      const activeUid = state.uid || '809412';
+      const uidLine = document.getElementById('userIdLine');
+      if (uidLine) uidLine.textContent = `UID: ${activeUid}`;
+      const accUid = document.getElementById('accUidVal');
+      if (accUid) accUid.textContent = activeUid;
+      document.getElementById('tickerText').textContent = state.ticker || '';
+      document.getElementById('balDisplay').textContent = fmtINR(state.balance);
+      document.getElementById('depStatBadge').textContent = `Deposited: ₹${fmtINR(state.totalDeposited)}`;
+
+      const banner = document.getElementById('lockBanner');
+      if (unlocked) {
+        banner.className = 'lock-banner unlocked';
+        banner.innerHTML = '✅ <strong>गेम अनलॉक है:</strong> आपका ₹100+ डिपॉजिट सत्यापित है। अब आप WinGo खेल सकते हैं!';
+      } else {
+        banner.className = 'lock-banner';
+        banner.innerHTML = '🔒 <strong>गेम लॉक है:</strong> केवल ₹50 वेलकम बैलेंस से गेम ओपन नहीं होगा। WinGo व सभी गेम्स अनलॉक करने के लिए कम से कम <strong>₹100 डिपॉजिट</strong> करें।';
+      }
+
+      document.getElementById('lobbyGateText').textContent = unlocked ? 'UNLOCKED ✅' : 'LOCKED 🔒';
+      document.getElementById('wingoOverlay').style.display = unlocked ? 'none' : 'flex';
+
+      ['Wingo', 'Aviator', 'Mines', 'Dragon', 'Hmt'].forEach(g => {
+        const tile = document.getElementById('tile' + g);
+        const chip = document.getElementById('chip' + g);
+        if (unlocked) {
+          tile.classList.remove('locked');
+          chip.className = 'lock-chip open';
+          chip.textContent = '✅ Open Now';
+        } else {
+          tile.classList.add('locked');
+          chip.className = 'lock-chip';
+          chip.textContent = '🔒 Min ₹100';
+        }
+      });
+
+      const sec = state.wingo.interval || 30;
+      [30, 60, 180, 300].forEach(m => {
+        document.getElementById('m-' + m).classList.toggle('active', m === sec);
+      });
+      document.getElementById('wingoPeriod').textContent = String(state.wingo.periodCounter);
+
+      const histList = (state.wingo.history && state.wingo.history[sec]) || [];
+      document.getElementById('wingoHistBody').innerHTML = histList.map(h => `
+        <tr>
+          <td>${h.period}</td>
+          <td><strong>${h.num}</strong></td>
+          <td>${h.bs}</td>
+          <td style="color:${h.color.includes('Green') ? '#4ade80' : h.color.includes('Red') ? '#f87171' : '#c084fc'}; font-weight:800;">${h.color}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('gameUpiText').textContent = `UPI: ${state.upiId || 'jaiclub.gold@okaxis'}`;
+      renderReadOnlyQr();
+
+      const reqBody = document.getElementById('walletReqHistBody');
+      if (!state.walletRequests || state.walletRequests.length === 0) {
+        reqBody.innerHTML = '<tr><td colspan="3" style="color:var(--muted);">कोई रिक्वेस्ट नहीं है</td></tr>';
+      } else {
+        reqBody.innerHTML = state.walletRequests.map(r => `
+          <tr>
+            <td><strong>${r.type}</strong></td>
+            <td>₹${fmtINR(r.amount)}</td>
+            <td style="color:${r.status === 'Approved' ? '#4ade80' : r.status === 'Rejected' ? '#f87171' : '#facc15'}; font-weight:800;">${r.status}</td>
+          </tr>
+        `).join('');
+      }
+
+      const code = state.referralCode || '442356308670';
+      document.getElementById('myRefCodeText').textContent = code;
+      document.getElementById('accRefCodeVal').textContent = code;
+      document.getElementById('refLinkBox').textContent = getWorkingReferralUrl();
+      document.getElementById('refCountDisplay').textContent = String(state.inviteCount || 0);
+      document.getElementById('refEarnDisplay').textContent = `₹${fmtINR(state.inviteBonusTotal)}`;
+
+      document.getElementById('ledgerBody').innerHTML = (state.ledger || []).map(l => `
+        <tr>
+          <td>${l.label}</td>
+          <td style="color:${l.type === 'debit' ? '#f87171' : '#4ade80'}; font-weight:800;">
+            ${l.type === 'debit' ? '-' : '+'}₹${fmtINR(l.amount)}
+          </td>
+          <td style="color:var(--muted);">${l.status}</td>
+        </tr>
+      `).join('');
+    }
+
+    const savedQrBoot = localStorage.getItem('JAICLUB_CUSTOM_QR_DATA_URL');
+    if (savedQrBoot && !state.customQrDataUrl) {
+      state.customQrDataUrl = savedQrBoot;
+    }
+    buildWingoNumbers();
+    if (typeof renderMinesBoard === "function") renderMinesBoard();
+    buildSideWinnerFeed();
+    applyAdminSyncFromUrl();
+    checkIncomingReferralUrl();
+    updateWinGoBetSlipUI();
+    renderApp();
+  </script>
+</body>
+</html>
